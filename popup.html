@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#1A1033"/>
+<title>Growing Up with Magic — A Pop-Up Storybook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+:root{--midnight:#1A1033;--gold:#FFD166;--ivory:#FFF8E7;--muted:rgba(255,248,231,.66);--panel:rgba(24,14,32,.74);
+--serif:'Cormorant Garamond',Georgia,serif;--fell:'IM Fell English','Cormorant Garamond',Georgia,serif;--fellsc:'IM Fell English SC','Cormorant Garamond',Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#140C1E;color:var(--ivory);font-family:var(--serif)}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%;outline:none}
+.ui{position:fixed;z-index:10}
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#2E1F3A,#140C1E 70%);transition:opacity 1.2s}
+#loader p{font:italic 22px var(--fell);color:var(--gold);letter-spacing:.04em}
+#loader.done{opacity:0;pointer-events:none}
+
+.title{top:20px;left:28px;pointer-events:none;width:300px}
+.title .eyebrow{font:12.5px var(--fellsc);letter-spacing:.14em;color:var(--gold);opacity:.9}
+.title h1{margin:3px 0 0;font-weight:500;font-size:38px;line-height:.95;text-shadow:0 2px 22px rgba(10,6,20,.85)}
+.title h1 em{font-family:var(--fell);font-weight:400;color:var(--gold);font-size:.78em}
+
+.caption{top:116px;left:28px;width:300px;max-height:calc(100vh - 290px);overflow-y:auto;padding:13px 15px 14px;background:var(--panel);border-left:1px solid rgba(255,209,102,.35);backdrop-filter:blur(5px)}
+.caption .eb{font:12.5px var(--fellsc);letter-spacing:.12em;color:var(--gold)}
+.caption h2{margin:3px 0 2px;font-weight:500;font-size:27px;line-height:1.02}
+.caption .ep{margin:0 0 6px;font:italic 16px var(--fell);color:var(--muted)}
+.caption p{margin:6px 0 0;font-size:15.5px;line-height:1.3}
+.caption .stat{display:flex;gap:14px;margin:9px 0 2px;padding:7px 0;border-top:1px solid rgba(255,248,231,.12);border-bottom:1px solid rgba(255,248,231,.12)}
+.caption .stat b{display:block;font-size:25px;font-weight:600;line-height:1}
+.caption .stat span{font:11.5px var(--fellsc);letter-spacing:.08em;color:var(--muted)}
+.caption ul{margin:7px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.28;color:var(--muted)}
+.caption li{margin:3px 0;padding-left:13px;position:relative}
+.caption li::before{content:'';position:absolute;left:0;top:.5em;width:5px;height:5px;transform:rotate(45deg);background:var(--gold);opacity:.8}
+.caption li b{color:var(--ivory);font-weight:600}
+.caption .pv{font-size:12.5px;font-style:italic;color:rgba(255,248,231,.5)}
+.caption .films{columns:2;column-gap:10px;margin-top:6px}
+.caption .films button{display:block;width:100%;background:none;border:none;padding:1px 0;text-align:left;font-size:13.5px;color:var(--muted);break-inside:avoid}
+.caption .films button:hover{color:var(--gold)}
+.caption .films button.dim{opacity:.35}
+.caption .films span{font-size:11.5px;opacity:.7}
+
+.tools{top:20px;right:24px;width:290px;padding:10px 12px;background:var(--panel);border-right:1px solid rgba(255,209,102,.35);backdrop-filter:blur(5px)}
+.tools input{width:100%;background:none;border:none;border-bottom:1px solid rgba(255,248,231,.3);font:italic 16px var(--serif);padding:3px 0 5px;outline:none}
+.tools input::placeholder{color:rgba(255,248,231,.45)}
+.seg{display:flex;margin-top:8px;border:1px solid rgba(255,248,231,.2)}
+.seg button{flex:1;background:none;border:none;border-right:1px solid rgba(255,248,231,.14);padding:4px 2px;font-size:13.5px;color:var(--muted)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--ivory);color:var(--midnight)}
+.count{margin-top:6px;font:italic 13.5px var(--serif);color:var(--muted)}
+.count b{color:var(--ivory);font-style:normal}
+.count.warn{color:#FFB3A8}
+
+.dock{left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 16px)}
+.tl{display:flex;align-items:center;gap:10px;padding:3px 12px;background:var(--panel);border-top:1px solid rgba(255,209,102,.3);backdrop-filter:blur(5px)}
+.tl svg{width:520px;height:46px;display:block}
+.tl .yr{display:flex;flex-direction:column;align-items:flex-start;min-width:92px}
+.tl .yr span{font:italic 16px var(--fell)}
+.tl .yr button{background:none;border:none;padding:0;font-size:12.5px;font-style:italic;color:var(--muted);text-decoration:underline dotted}
+.tl-axis text{font:italic 11.5px var(--serif);fill:var(--muted)}
+.tl-axis path,.tl-axis line{stroke:rgba(255,248,231,.3)}
+.brush .selection{fill:var(--ivory);fill-opacity:.08;stroke:var(--gold);stroke-opacity:.7}
+.pager{display:flex;align-items:center;gap:2px;padding:4px 6px;background:var(--panel);backdrop-filter:blur(5px);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.pager button{background:none;border:none;padding:4px 8px;font:14px var(--fellsc);letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+.pager button:hover{color:var(--ivory)}
+.pager button.on{color:var(--midnight);background:var(--gold)}
+.pager button:disabled{opacity:.3;cursor:default}
+.pager .arrow{font:22px var(--serif);color:var(--gold);padding:0 10px;line-height:1}
+.pager i{display:inline-block;width:7px;height:7px;transform:rotate(45deg);margin-right:5px;vertical-align:1px}
+.views{right:24px;bottom:18px;font-size:14px;font-style:italic;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.views a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,248,231,.25)}
+
+.tip{position:fixed;left:0;top:0;z-index:30;pointer-events:none;display:flex;gap:12px;width:320px;padding:11px;background:rgba(255,248,231,.97);color:#2A1E3F;box-shadow:0 14px 40px rgba(8,5,24,.55);border-top:3px solid var(--gold);opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.tip img{width:80px;height:118px;object-fit:cover;flex:none}
+.tip .ti{font:12.5px var(--fellsc);letter-spacing:.06em}
+.tip .tt{font-size:22px;font-weight:600;line-height:1.02;margin:2px 0 4px}
+.tip .tm{font-style:italic;font-size:14px;color:#6A5B78}
+.tip .tr{margin-top:5px;font-size:19px;font-weight:600}
+.tip .tr span{font:12px var(--fellsc);color:#6A5B78;letter-spacing:.08em}
+.tip .ta{font-size:13px;line-height:1.25;margin-top:4px;color:#4A3D5C}
+
+.folio{position:fixed;top:0;right:0;bottom:0;width:410px;max-width:100vw;z-index:40;background:#FBF4E4;color:#2A1E3F;transform:translateX(104%);transition:transform .55s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 60px rgba(8,5,24,.5)}
+.folio.open{transform:none}
+.folio::before{content:'';position:absolute;inset:10px;border:1px solid rgba(178,130,43,.45);pointer-events:none}
+.folio .x{position:absolute;top:16px;right:20px;z-index:2;background:none;border:none;font-size:30px;color:#7A6A88}
+.folio .body{height:100%;overflow-y:auto;padding:32px 34px 40px}
+.fh{text-align:center}
+.fh .no{font:13px var(--fellsc);letter-spacing:.12em;color:#8A7B96;margin-bottom:8px}
+.fh img{width:170px;height:251px;object-fit:cover;box-shadow:0 10px 30px rgba(42,30,63,.35)}
+.fh figcaption{font-size:11.5px;color:#8A7B96;font-style:italic;margin-top:3px}
+.fh .eb{font:14px var(--fellsc);letter-spacing:.1em;margin-top:10px}
+.fh h2{font-size:36px;line-height:1;font-weight:500;margin:4px 0}
+.fh .mt{margin:0;font-style:italic;color:#6A5B78}
+.fh .rt{margin:10px 0 0;color:#6A5B78;font-size:14px}
+.fh .rt b{font-size:30px;color:#2A1E3F;margin-right:4px}
+.fh .rt small{display:block;font-size:11.5px;font-style:italic}
+.folio section{margin-top:18px;padding-top:10px;border-top:1px solid rgba(178,130,43,.35)}
+.folio h3{font:15px var(--fellsc);letter-spacing:.1em;margin:0 0 6px;color:#8A5A08;font-weight:400}
+.folio h3 span{font:italic 13px var(--serif);letter-spacing:0;color:#8A7B96;margin-left:6px}
+.folio .ra{font-size:19px;line-height:1.35;margin:0}
+.folio .pv{font-size:12.5px;font-style:italic;color:#8A7B96;margin:5px 0 0}
+.chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{font-size:14px;padding:2px 9px;border:1px solid var(--g)}
+.folio article{margin-bottom:9px}.folio article b{font-size:15px}.folio article p{margin:2px 0;font-size:15px;line-height:1.3}
+.folio article a{font-size:13px;color:#6A5B78}
+.kin{list-style:none;padding:0;margin:0;columns:2;column-gap:12px}
+.kin li{padding:2px 0;break-inside:avoid}
+.kin button{background:none;border:none;padding:0;text-align:left;font-size:15px;color:#2A1E3F;display:flex;gap:6px;align-items:center}
+.kin button:hover{color:#8A5A08;text-decoration:underline}
+.kin i{width:8px;height:8px;transform:rotate(45deg);flex:none}
+.kin span{color:#8A7B96;font-size:12.5px;font-style:italic}
+@media (max-width:1180px){.caption,.title{display:none}.tl svg{width:380px}}
+@media (max-width:820px){.pager .nm{display:none}.tl svg{width:240px}.pager button{padding:4px 5px;font-size:12.5px}.views{display:none}.tools{width:220px}}
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="A three-dimensional pop-up storybook with eight spreads, one for each island of growing up. Every paper flower or star rising from a spread is one of 95 Disney and Pixar films."></canvas>
+<div id="loader"><p>Folding the paper…</p></div>
+
+<header class="ui title">
+  <div class="eyebrow">A pop-up storybook · 95 films · 8 islands</div>
+  <h1>Growing Up <em>with</em> Magic</h1>
+</header>
+<aside class="ui caption" id="caption" aria-live="polite"></aside>
+<div class="ui tools" role="search">
+  <input id="search" type="search" list="film-list" placeholder="Search a title or year…" autocomplete="off" aria-label="Search a film by title or year"/>
+  <datalist id="film-list"></datalist>
+  <div class="seg" id="studio" role="group" aria-label="Studio"></div>
+  <div class="count" id="count"></div>
+</div>
+<div class="ui dock">
+  <div class="tl"><svg id="tl" aria-label="Release years of all 95 films, coloured by island; drag to filter by year"></svg><div class="yr"><span id="yr"></span><button id="tl-reset">All years</button></div></div>
+  <nav class="pager" id="pager" aria-label="Spreads"></nav>
+</div>
+<nav class="ui views"><a href="./islands3d.html">3D world →</a><a href="./islands.html">2D atlas →</a></nav>
+<div class="tip" id="tip"></div>
+<aside class="folio" id="folio" role="dialog" aria-labelledby="f-title"><button class="x" id="fx" aria-label="Close">×</button><div class="body" id="fb"></div></aside>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+import {RoomEnvironment} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
+import * as d3 from 'd3';
+import islandCsv from './data/annotations/film_islands.csv?raw';
+import posters from './src/posters-data.json';
+import {ISLANDS, ISLAND, RAINBOW, prepareFilms, kindred, mulberry32} from './src/islands/layout.js';
+
+/* =====================================================================
+   DATA — the same 95 films, coding and joins as the 2D atlas and 3D world.
+   ===================================================================== */
+const atlas = await fetch('atlas.json').then(r => r.json());
+const films = prepareFilms(atlas, d3.csvParse(islandCsv));
+if (films.length !== 95) console.error(`Expected 95 films, got ${films.length}`);
+// #X / 95: chronological release order
+[...films].sort((a, b) => a.yearFrac - b.yearFrac || d3.ascending(a.title, b.title)).forEach((f, i) => { f.num = i + 1; });
+const byIsland = d3.group(films, f => f.primary);
+const GEM = id => ISLAND[id].gem === 'rainbow' ? '#46C2D4' : ISLAND[id].gem;
+const SHORT = {family: 'Family', identity: 'Identity', childhood: 'Childhood', love: 'Love & Loss', friendship: 'Friendship', courage: 'Courage', dreams: 'Dreams', acceptance: 'Acceptance'};
+const BLURB = {
+  family: 'The homes we are born into and the ones we choose: parents, siblings, and the families that grow around us.',
+  identity: 'Finding out who you are when the world expects someone else.',
+  childhood: 'Stories where the real adventure is getting older: toys outgrown, boys who refuse to grow up, new feelings at twelve.',
+  love: 'Falling in love, losing someone, and learning to carry both.',
+  friendship: 'Unlikely companions and the bonds that carry us through.',
+  courage: 'Leaving home for the unknown and coming back changed.',
+  dreams: 'Wanting something bigger, and learning what it costs.',
+  acceptance: 'Belonging in a community that is learning to make room.',
+};
+const $ = s => document.querySelector(s);
+let rnd = mulberry32(1940);
+const R = (a, b) => a + rnd() * (b - a);
+const studioOf = f => f.studio === 'Pixar' ? 'pixar' : 'disney';
+const state = {studio: 'all', y0: 1937, y1: 2026, selected: null, pending: null, hover: null};
+const match = f => (state.studio === 'all' || studioOf(f) === state.studio) && f.year >= state.y0 && f.year <= state.y1;
+
+await Promise.all(['400 40px "IM Fell English SC"', '400 40px "IM Fell English"', 'italic 400 40px "IM Fell English"', '500 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', 'italic 500 40px "Cormorant Garamond"', 'italic 600 40px "Cormorant Garamond"'].map(f => document.fonts.load(f).catch(() => null)));
+const FELLSC = '"IM Fell English SC", Georgia, serif', FELL = '"IM Fell English", Georgia, serif', SERIF = '"Cormorant Garamond", Georgia, serif';
+
+/* =====================================================================
+   RENDERER, CAMERA, LIGHT — warm reading-lamp key light, soft fill
+   ===================================================================== */
+const canvas = $('#scene');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = .94;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#140C1E');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .32;
+
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .3, 200);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.minDistance = 7; controls.maxDistance = 220;
+controls.minPolarAngle = .2; controls.maxPolarAngle = 1.2;
+controls.minAzimuthAngle = -.85; controls.maxAzimuthAngle = .85;
+controls.screenSpacePanning = true;
+
+scene.add(new THREE.HemisphereLight('#FFE9D2', '#2A1830', .42));
+const key = new THREE.DirectionalLight('#FFE4BE', 2.6);
+key.position.set(-13, 14, 6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, {left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50});
+key.shadow.bias = -.0004; key.shadow.normalBias = .015;
+scene.add(key);
+const fill = new THREE.DirectionalLight('#A8B8FF', .45); fill.position.set(10, 8, -6); scene.add(fill);
+// warm glow from inside the open spread: lights the paper layers from within
+const inner = new THREE.PointLight('#FFC98A', 0, 16, 1.6); inner.position.set(0, 2.6, -1.2); scene.add(inner);
+
+/* =====================================================================
+   CANVAS HELPERS — paper, die-cut cards, data glyphs
+   Every GPU resource made while a spread is being built is tracked so
+   the spread can be disposed when the reader leaves it.
+   ===================================================================== */
+let TRACK = [];
+const mk = (w, h, draw) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); const g = c.getContext('2d'); if (draw) draw(g, c.width, c.height); return c; };
+const TS = .72;   // page textures are laid out at 150 px/unit and stored at 72 %
+const mkP = (w, h, draw) => mk(w * TS, h * TS, g => { g.scale(TS, TS); draw(g, w, h); });
+const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; TRACK.push(t); return t; };
+const INK = 'rgba(80,50,62,.86)';
+const grain = mk(384, 384, (g, w, h) => {
+  for (let i = 0; i < 160; i++) { const x = rnd() * w, y = rnd() * h, r = 8 + rnd() * 46, light = rnd() < .5; for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); gr.addColorStop(0, light ? 'rgba(255,255,255,.16)' : 'rgba(90,50,60,.09)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r); } }
+  for (let i = 0; i < 5000; i++) { g.fillStyle = rnd() < .5 ? 'rgba(80,50,40,.08)' : 'rgba(255,255,255,.12)'; g.fillRect(rnd() * w, rnd() * h, 1.4, 1.4); }
+});
+function paper(g, w, h, base = '#F6EDD8', speck = 1) {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < w * h / 260 * speck; i++) { g.fillStyle = rnd() < .5 ? 'rgba(120,90,60,.07)' : 'rgba(255,255,255,.18)'; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 1.6, 1 + rnd() * 1.6); }
+  g.strokeStyle = 'rgba(140,110,80,.06)'; g.lineWidth = 1;
+  for (let i = 0; i < w * h / 9000 * speck; i++) { const x = rnd() * w, y = rnd() * h, a = rnd() * 6.3, l = 6 + rnd() * 16; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+}
+/** White die-cut border around the art's silhouette (one texture serves both faces). */
+function dieCut(art, pad, edge = '#FFF9EE') {
+  const w = art.width, h = art.height;
+  const sil = mk(w, h, g => { g.drawImage(art, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = edge; g.fillRect(0, 0, w, h); });
+  return mk(w, h, g => { for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; g.drawImage(sil, Math.cos(a) * pad, Math.sin(a) * pad); } g.drawImage(art, 0, 0); });
+}
+const U = 150;   // card pixels per world unit
+function card(w, h, draw, {pad = 7, plain = false} = {}) {
+  const m = pad + 3, W = Math.round(w * U) + 2 * m, H = Math.round(h * U) + 2 * m;
+  const art = mk(W, H, g => { g.translate(m, m); g.lineJoin = 'round'; g.lineCap = 'round'; draw(g, w * U, h * U); if (!plain) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = g.createPattern(grain, 'repeat'); g.fillRect(0, 0, W, H); } });
+  return {front: dieCut(art, pad), W: W / U, H: H / U, m: m / U, w, h};
+}
+/** A double-sided paper cut-out. anchor: 'bottom' (stands on y = 0), 'center', or 'top' (hangs from y = 0).
+    The back face reuses the front texture's alpha with mirrored UVs and a flat paper colour. */
+function cardMesh(c, anchor = 'bottom') {
+  const geo = new THREE.PlaneGeometry(c.W, c.H);
+  if (anchor === 'bottom') geo.translate(0, c.H / 2 - c.m, 0);
+  if (anchor === 'top') geo.translate(0, -(c.H / 2 - c.m), 0);
+  const geoB = geo.clone(), uv = geoB.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
+  const t = tex(c.front);
+  const mf = new THREE.MeshStandardMaterial({map: t, alphaTest: .5, roughness: .9});
+  const mb = new THREE.MeshStandardMaterial({map: t, color: '#000', emissive: '#AFA38C', alphaTest: .5, roughness: 1});
+  TRACK.push(geo, geoB, mf, mb);
+  const grp = new THREE.Group();
+  const f = new THREE.Mesh(geo, mf); f.position.z = .004; f.castShadow = true; f.receiveShadow = true;
+  const b = new THREE.Mesh(geoB, mb); b.rotation.y = Math.PI; b.position.z = -.004; b.castShadow = true;
+  grp.add(f, b); grp.userData.front = f; return grp;
+}
+const P = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+const inked = (g, fill, lw = 3.2) => { g.fillStyle = fill; g.fill(); g.save(); g.clip(); g.strokeStyle = 'rgba(70,35,50,.13)'; g.lineWidth = lw * 4; g.stroke(); g.restore(); g.strokeStyle = INK; g.lineWidth = lw * .8; g.stroke(); };
+const circ = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); };
+function star4(g, x, y, r, fill) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * .3 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fillStyle = fill; g.fill(); }
+function wrap(g, text, maxW) { const words = text.split(' '), out = []; let ln = ''; for (const wd of words) { const t = ln ? ln + ' ' + wd : wd; if (g.measureText(t).width > maxW && ln) { out.push(ln); ln = wd; } else ln = t; } if (ln) out.push(ln); return out; }
+
+/* ---------- The data glyph, identical in grammar to the 2D atlas ---------- */
+const PET = {d: new Path2D('M0,0C5.7,-2.9 5.3,-11.2 0,-13C-5.3,-11.2 -5.7,-2.9 0,0Z'), p: new Path2D('M0,0L4.7,-6L0,-13L-4.7,-6Z')};
+function bloom(g, cx, cy, r, {pixar, col, secs = []}) {
+  const k = r / 13, base = PET[pixar ? 'p' : 'd'], cols = Array.isArray(col) ? col : [col, col, col, col];
+  g.lineJoin = 'round'; g.strokeStyle = '#4A2A40'; g.lineWidth = Math.max(1.3, r * .045);
+  const petal = (deg, s, fill, stroke = true) => { const p = new Path2D(); p.addPath(base, new DOMMatrix().translate(cx, cy).rotate(deg).scale(s)); g.fillStyle = fill; g.fill(p); if (stroke) g.stroke(p); };
+  secs.slice(0, 4).forEach((c, i) => petal(45 + 90 * i, k * .68, c));
+  for (let i = 0; i < 4; i++) petal(90 * i, k, cols[i]);
+  for (let i = 0; i < 4; i++) petal(90 * i, k * .5, 'rgba(255,255,255,.28)', false);
+  circ(g, cx, cy, r * .21); g.fillStyle = '#FFF8E7'; g.fill(); g.lineWidth = r * .05; g.strokeStyle = '#C98A2E'; g.stroke();
+  circ(g, cx, cy, r * .09); g.fillStyle = '#E8A93A'; g.fill();
+}
+const islandCol = id => ISLAND[id].gem === 'rainbow' ? [RAINBOW[0], RAINBOW[2], RAINBOW[3], RAINBOW[5]] : ISLAND[id].gem;
+const glyphOf = f => ({pixar: f.studio === 'Pixar', col: islandCol(f.primary), secs: f.secondary.map(GEM)});
+
+/* =====================================================================
+   BOOK GEOMETRY
+   Spine on the z axis. Leaves pivot about it: θ = 0 lies on the right,
+   θ = π on the left. leaves[0] is the cover; leaves[1..8] are paper.
+   Opening p: 0 = closed, 1 = endpaper | contents, 1 + k = spread k
+   (left = back of leaf k, right = front of leaf k + 1, or the text block for k = 8).
+   ===================================================================== */
+const PW = 9, PH = 12, PPU = 150, OVER = .2, NL = 8;
+const BASE_TRACK = TRACK;
+const pageMesh = (c, x0) => { const g = new THREE.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({map: tex(c), roughness: .93})); TRACK.push(g, m.material); m.position.set(x0 + PW / 2, 0, 0); m.receiveShadow = true; return m; };
+const cloth = base => mk(512, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(255,255,255,${.015 + rnd() * .03})`; g.fillRect(0, y, w, 1); } for (let x = 0; x < w; x += 2) { g.fillStyle = `rgba(0,0,0,${.03 + rnd() * .04})`; g.fillRect(x, 0, 1, h); } });
+const clothTex = tex(cloth('#1F2552')); clothTex.wrapS = clothTex.wrapT = THREE.RepeatWrapping; clothTex.repeat.set(3, 4);
+const clothMat = new THREE.MeshStandardMaterial({map: clothTex, roughness: .85});
+const edgeTex = tex(mk(32, 256, (g, w, h) => { g.fillStyle = '#EFE3C8'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(120,90,60,${.08 + rnd() * .12})`; g.fillRect(0, y, w, 1); } }));
+edgeTex.wrapS = edgeTex.wrapT = THREE.RepeatWrapping;
+const edgeMat = new THREE.MeshStandardMaterial({map: edgeTex, roughness: .95});
+const edgeMatR = edgeMat.clone(); edgeMatR.map = edgeTex.clone(); edgeMatR.map.rotation = Math.PI / 2; edgeMatR.map.center.set(.5, .5);
+const plainTex = tex(mk(512, 683, (g, w, h) => paper(g, w, h)));
+const plainMat = new THREE.MeshStandardMaterial({map: plainTex, roughness: .93});
+
+const book = new THREE.Group(); scene.add(book);
+const backBoard = new THREE.Mesh(new THREE.BoxGeometry(PW + OVER, .08, PH + 2 * OVER), clothMat);
+backBoard.position.set((PW + OVER) / 2, .04, 0); backBoard.castShadow = backBoard.receiveShadow = true; book.add(backBoard);
+const block = new THREE.Mesh(new THREE.BoxGeometry(PW - .02, .12, PH), [edgeMatR, edgeMatR, edgeMat, edgeMat, edgeMat, edgeMat]);
+block.position.set(.01 + PW / 2, .14, 0); block.castShadow = block.receiveShadow = true; book.add(block);
+const spine = new THREE.Mesh(new THREE.BoxGeometry(.09, .46, PH + 2 * OVER), clothMat); spine.position.set(-.045, .23, 0); book.add(spine);
+const BLOCK_TOP = .2005;
+const leafYR = i => .202 + (NL - i) * .0035;
+const leafYL = i => .192 + (i - 1) * .0035;
+function makeLeaf(yR, yL) {
+  const pivot = new THREE.Group(); pivot.position.y = yR; book.add(pivot);
+  const left = new THREE.Group(); left.position.y = yL; left.rotation.z = Math.PI; pivot.add(left);
+  return {pivot, left, yR, yL, theta: 0};
+}
+const cover = makeLeaf(leafYR(1) + .003 + .15, .04);
+const leaves = [cover];
+const planeGeo = new THREE.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2);
+for (let i = 1; i <= NL; i++) {
+  const l = makeLeaf(leafYR(i), leafYL(i)); leaves.push(l);
+  const f = new THREE.Mesh(planeGeo, plainMat); f.position.set(PW / 2, .0015, 0); f.receiveShadow = true; l.pivot.add(f);
+  const b = new THREE.Mesh(planeGeo, plainMat); b.position.set(-PW / 2, leafYL(i) + .0015, 0); b.receiveShadow = true; l.left.add(b);
+}
+
+/* ---------- Desk ---------- */
+const desk = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({roughness: .95, map: tex(mk(1024, 1024, (g, w, h) => {
+  const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, '#4A3138'); gr.addColorStop(.32, '#30202C'); gr.addColorStop(1, '#120A16');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) { g.strokeStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,220,200'},${.015 + rnd() * .02})`; g.lineWidth = 1 + rnd() * 3; const y = rnd() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + R(-30, 30), w * .7, y + R(-30, 30), w, y + R(-20, 20)); g.stroke(); }
+}))}));
+desk.position.y = -.002; desk.receiveShadow = true; scene.add(desk);
+
+/* =====================================================================
+   COVER, ENDPAPER, CONTENTS
+   ===================================================================== */
+const CW = PW + OVER, CH = PH + 2 * OVER, CPX = 150;
+function coverArt(g, w, h, mode) {
+  const gold = mode === 'mr' ? 'rgb(0,70,255)' : (() => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#F7D98A'); gr.addColorStop(.45, '#D9A441'); gr.addColorStop(.7, '#FFE6A3'); gr.addColorStop(1, '#C48A2C'); return gr; })();
+  g.strokeStyle = gold; g.fillStyle = gold;
+  g.lineWidth = 6; g.strokeRect(70, 70, w - 140, h - 140);
+  g.lineWidth = 2.5; g.strokeRect(92, 92, w - 184, h - 184);
+  for (const [cx, cy, sx, sy] of [[92, 92, 1, 1], [w - 92, 92, -1, 1], [92, h - 92, 1, -1], [w - 92, h - 92, -1, -1]]) {
+    g.save(); g.translate(cx, cy); g.scale(sx, sy); g.lineWidth = 3.5;
+    g.beginPath(); g.moveTo(10, 120); g.bezierCurveTo(10, 50, 50, 10, 120, 10); g.stroke();
+    g.beginPath(); g.arc(46, 46, 16, 0, Math.PI * 2); g.stroke(); circ(g, 46, 46, 6); g.fill();
+    g.beginPath(); g.moveTo(30, 150); g.bezierCurveTo(26, 90, 60, 66, 92, 72); g.stroke();
+    g.beginPath(); g.moveTo(150, 30); g.bezierCurveTo(90, 26, 66, 60, 72, 92); g.stroke();
+    g.restore();
+  }
+  g.textAlign = 'center';
+  g.font = `40px ${FELLSC}`; g.fillText('A  POP-UP  STORYBOOK  OF  THE  EIGHT  ISLANDS', w / 2, 300);
+  g.font = `500 150px ${SERIF}`; g.fillText('Growing Up', w / 2, 470);
+  g.font = `italic 104px ${FELL}`; g.fillText('with Magic', w / 2, 590);
+  g.lineWidth = 2.5; g.beginPath(); g.moveTo(w / 2 - 260, 650); g.lineTo(w / 2 + 260, 650); g.stroke();
+  star4(g, w / 2, 650, 18, gold);
+  const cx = w / 2, cy = 1080, rr = 230;
+  g.lineWidth = 3; circ(g, cx, cy, rr + 70); g.stroke(); circ(g, cx, cy, rr - 60); g.stroke();
+  ISLANDS.forEach((isl, i) => {
+    const a = -Math.PI / 2 + i * Math.PI / 4, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    g.save(); g.translate(x, y); g.rotate(Math.PI / 4);
+    if (mode === 'mr') g.fillStyle = 'rgb(0,140,40)'; else if (isl.gem === 'rainbow') { const gr = g.createLinearGradient(-30, -30, 30, 30); RAINBOW.forEach((c, j) => gr.addColorStop(j / 5, c)); g.fillStyle = gr; } else g.fillStyle = isl.gem;
+    g.fillRect(-30, -30, 60, 60); g.strokeStyle = gold; g.lineWidth = 4; g.strokeRect(-30, -30, 60, 60); g.restore();
+    g.fillStyle = gold; g.font = `30px ${FELL}`; g.fillText(isl.num, cx + Math.cos(a) * (rr + 115), cy + Math.sin(a) * (rr + 115) + 10);
+  });
+  g.fillStyle = gold; star4(g, cx, cy, 150, gold);
+  g.fillStyle = mode === 'mr' ? 'rgb(0,235,0)' : '#1F2552'; star4(g, cx, cy, 58, g.fillStyle); g.fillStyle = gold; circ(g, cx, cy, 16); g.fill();
+  g.font = `38px ${FELLSC}`; g.fillText('DISNEY  &  PIXAR  ·  95  FILMS  ·  1937 – 2026', w / 2, h - 250);
+  g.font = `italic 34px ${SERIF}`; g.fillText('How do Disney and Pixar films reflect the emotional journeys of growing up?', w / 2, h - 190);
+}
+const coverColor = mkP(CW * CPX, CH * CPX, (g, w, h) => { g.drawImage(cloth('#1F2552'), 0, 0, w, h); const v = g.createRadialGradient(w / 2, h * .45, 50, w / 2, h / 2, w * .8); v.addColorStop(0, 'rgba(70,80,150,.25)'); v.addColorStop(1, 'rgba(0,0,10,.35)'); g.fillStyle = v; g.fillRect(0, 0, w, h); coverArt(g, w, h, 'color'); });
+const coverMR = mkP(CW * CPX, CH * CPX, (g, w, h) => { g.fillStyle = 'rgb(0,235,0)'; g.fillRect(0, 0, w, h); coverArt(g, w, h, 'mr'); });
+const mrTex = new THREE.CanvasTexture(coverMR);
+const coverFront = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({map: tex(coverColor), metalnessMap: mrTex, roughnessMap: mrTex, metalness: 1, roughness: 1, envMapIntensity: 2.2}));
+coverFront.position.set(CW / 2, .0405, 0); coverFront.receiveShadow = true; coverFront.userData.turn = 1;
+const coverBoard = new THREE.Mesh(new THREE.BoxGeometry(CW, .08, CH), clothMat); coverBoard.position.set(CW / 2, 0, 0); coverBoard.castShadow = true;
+const coverBlock = new THREE.Mesh(new THREE.BoxGeometry(PW - .03, .11, PH), [edgeMatR, edgeMatR, edgeMat, edgeMat, edgeMat, edgeMat]); coverBlock.position.set(.015 + PW / 2, -.095, 0); coverBlock.castShadow = true;
+cover.pivot.add(coverFront, coverBoard, coverBlock);
+
+const endpaper = mkP(PW * PPU, PH * PPU, (g, w, h) => {
+  g.fillStyle = '#211D47'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) star4(g, rnd() * w, rnd() * h, 3 + rnd() * 7, `rgba(255,214,120,${.2 + rnd() * .45})`);
+  const gr = g.createLinearGradient(w, 0, w - 160, 0); gr.addColorStop(0, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(w - 160, 0, 160, h);
+  const x0 = 120, y0 = 170, cw = w - 260, ch = h - 340;
+  g.fillStyle = '#FBF3E1'; g.fillRect(x0, y0, cw, ch); g.strokeStyle = '#C9922E'; g.lineWidth = 3; g.strokeRect(x0 + 16, y0 + 16, cw - 32, ch - 32);
+  g.textAlign = 'center'; g.fillStyle = '#8A5A08'; g.font = `40px ${FELLSC}`; g.fillText('HOW  TO  READ  THIS  BOOK', w / 2 - 20, y0 + 110);
+  g.fillStyle = '#2A1E3F'; g.font = `italic 34px ${SERIF}`;
+  g.fillText('Every spread is one island of growing up.', w / 2 - 20, y0 + 165);
+  g.fillText('Every flower or star that rises from it is one film.', w / 2 - 20, y0 + 207);
+  const rows = [['d', 'A petal flower is a Walt Disney Animation film.'], ['p', 'A crystal star is a Pixar film.'], ['size', 'Its size is the film’s IMDb rating.'], ['sec', 'Small diagonal petals: the other islands it also sails to.'], ['year', 'Blooms stand in release order; a dotted thread ties each to its year on the timeline.']];
+  g.textAlign = 'left';
+  rows.forEach(([k, txt], i) => {
+    const y = y0 + 320 + i * 150, ix = x0 + 140, pink = ISLAND.childhood.gem;
+    if (k === 'd' || k === 'p') bloom(g, ix, y, 46, {pixar: k === 'p', col: pink});
+    if (k === 'size') { bloom(g, ix - 40, y + 8, 28, {pixar: false, col: '#D3B8C6'}); bloom(g, ix + 34, y, 48, {pixar: false, col: '#D3B8C6'}); }
+    if (k === 'sec') bloom(g, ix, y, 46, {pixar: false, col: pink, secs: [GEM('family'), GEM('identity'), GEM('courage')]});
+    if (k === 'year') { g.strokeStyle = '#6F4B33'; g.lineWidth = 3; g.beginPath(); g.moveTo(ix - 60, y + 30); g.lineTo(ix + 60, y + 30); g.stroke(); g.setLineDash([6, 7]); g.beginPath(); g.moveTo(ix - 20, y - 40); g.lineTo(ix + 14, y + 30); g.stroke(); g.setLineDash([]); g.fillStyle = '#6F4B33'; g.font = `24px ${FELLSC}`; g.textAlign = 'center'; g.fillText('1995', ix + 14, y + 62); g.textAlign = 'left'; }
+    g.fillStyle = '#2A1E3F'; g.font = `500 33px ${SERIF}`;
+    wrap(g, txt, 620).forEach((ln, j, all) => g.fillText(ln, x0 + 250, y + 10 - (all.length - 1) * 19 + j * 38));
+  });
+  const yb = y0 + ch - 250;
+  g.strokeStyle = 'rgba(178,130,43,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 80, yb - 30); g.lineTo(x0 + cw - 80, yb - 30); g.stroke();
+  g.fillStyle = '#2A1E3F'; g.font = `italic 30px ${SERIF}`;
+  wrap(g, 'Skies, castles, forests and every building are layered paper scenery — decoration, not data. Only the flowers and stars are films.', cw - 220).forEach((ln, j) => g.fillText(ln, x0 + 110, yb + 12 + j * 38));
+  g.fillStyle = '#8A7B96'; g.font = `italic 24px ${SERIF}`;
+  wrap(g, 'Island coding: Claude-assisted reading of each plot, pending human review. Ratings: pixarfilms (Pixar) and the class JMP table (Disney; IMDb ÷ 10).', cw - 220).forEach((ln, j) => g.fillText(ln, x0 + 110, yb + 110 + j * 30));
+});
+const endMesh = pageMesh(endpaper, -PW); endMesh.position.y = .04 + .15 + .0008; endMesh.userData.turn = -1; cover.left.add(endMesh);
+
+const ROW0 = 470, ROWH = 140;
+const contents = mkP(PW * PPU, PH * PPU, (g, w, h) => {
+  paper(g, w, h);
+  const gr = g.createLinearGradient(0, 0, 140, 0); gr.addColorStop(0, 'rgba(90,60,40,.22)'); gr.addColorStop(1, 'rgba(90,60,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 140, h);
+  g.textAlign = 'center'; g.fillStyle = '#8A5A08'; g.font = `38px ${FELLSC}`; g.fillText('CONTENTS', w / 2, 190);
+  g.fillStyle = '#2A1E3F'; g.font = `500 76px ${SERIF}`; g.fillText('The Eight Islands', w / 2, 280);
+  g.font = `italic 32px ${SERIF}`; g.fillStyle = '#6A5B78'; g.fillText('of growing up, in ninety-five films', w / 2, 332);
+  star4(g, w / 2, 378, 14, '#C9922E');
+  ISLANDS.forEach((isl, i) => {
+    const y = ROW0 + 50 + i * ROWH;
+    g.save(); g.translate(225, y - 12); g.rotate(Math.PI / 4);
+    if (isl.gem === 'rainbow') { const r = g.createLinearGradient(-18, -18, 18, 18); RAINBOW.forEach((c, j) => r.addColorStop(j / 5, c)); g.fillStyle = r; } else g.fillStyle = isl.gem;
+    g.fillRect(-17, -17, 34, 34); g.strokeStyle = INK; g.lineWidth = 2.5; g.strokeRect(-17, -17, 34, 34); g.restore();
+    g.textAlign = 'left'; g.fillStyle = '#2A1E3F';
+    g.font = `italic 30px ${FELL}`; g.fillText(isl.num, 280, y - 2);
+    g.font = `500 44px ${SERIF}`; g.fillText(isl.name, 370, y);
+    g.font = `italic 28px ${SERIF}`; g.fillStyle = '#6A5B78'; g.fillText(`${isl.epithet} · ${byIsland.get(isl.id).length} films`, 370, y + 38);
+    g.textAlign = 'right'; g.font = `28px ${FELLSC}`; g.fillStyle = '#8A5A08'; g.fillText(`spread ${isl.num}`, w - 170, y);
+  });
+  g.textAlign = 'center'; g.fillStyle = '#8A7B96'; g.font = `italic 26px ${SERIF}`;
+  g.fillText('Each film is counted once, on its primary island. Tap an island to open it.', w / 2, h - 110);
+});
+const contentsMesh = pageMesh(contents, 0); contentsMesh.position.y = .002; contentsMesh.userData.contents = true; leaves[1].pivot.add(contentsMesh);
+
+/* =====================================================================
+   SCENERY KIT (decoration only) — palettes per island, shared shapes
+   ===================================================================== */
+const C = {pink: '#E9A6BE', rose: '#D88AA6', cream: '#FBF1DC', gold: '#E8C070', teal: '#8FC9BD', lilac: '#B9A6D9', sky: '#B7D5EA', mint: '#A9D3B5', coral: '#E7A07C', plum: '#65507A', leaf: '#8DBE97', win: '#F7D68C'};
+const TH = {
+  family:     {sky: ['#3E2D56', '#8B5F86', '#E39F8C', '#F6D6A6'], hill: ['#CDA3A9', '#E2BBA9'], trees: ['#8BAA84', '#7C9B77', '#9BBB91', '#6E8C6C'], hedge: '#A9C799', banner: '#E0A27C'},
+  identity:   {sky: ['#2C2A64', '#6457A0', '#B19AD6', '#E6D8F1'], hill: ['#A897CF', '#BDAEDD'], trees: ['#8A90C2', '#7A80B2', '#9AA0CF', '#6C72A3'], hedge: '#AFB4DC', banner: '#B49BDC'},
+  childhood:  {sky: ['#3D3B7A', '#77679F', '#D9A2B6', '#F4D7AE'], hill: ['#C4A9CF', '#C9AED0'], trees: ['#86AFA3', '#7AA196', '#93BCA9', '#6F978E'], hedge: '#9CC6A2', banner: '#D88AA6'},
+  love:       {sky: ['#33264F', '#7A4C78', '#D88CA4', '#F2C7B6'], hill: ['#BB8FAE', '#D3A6BC'], trees: ['#9A9EBE', '#8A8EAE', '#A9ADCB', '#7B7F9F'], hedge: '#C9A3B8', banner: '#C9638A'},
+  friendship: {sky: ['#24405A', '#4F7C93', '#9FC9C3', '#F0E1BC'], hill: ['#92BFB2', '#AFD2C2'], trees: ['#7FB3A1', '#6FA392', '#8FC3AF', '#5F9382'], hedge: '#9FCDB5', banner: '#5FB3A0'},
+  courage:    {sky: ['#1F3554', '#40688A', '#8DB8C4', '#E9DDB4'], hill: ['#7FA7A0', '#9DBFAE'], trees: ['#5E8F76', '#4F7F68', '#6E9F84', '#436F5B'], hedge: '#86B892', banner: '#4E8CC8'},
+  dreams:     {sky: ['#151A44', '#2E3570', '#6E6AAE', '#C8B8DD'], hill: ['#7D7CB8', '#9998CB'], trees: ['#6E73A8', '#61669A', '#7C81B6', '#55598B'], hedge: '#9EA2D2', banner: '#E0B44E'},
+  acceptance: {sky: ['#28385E', '#5C6FA0', '#A9B9DC', '#F2DCC4'], hill: ['#9FC6C6', '#BCD6D0'], trees: ['#86B7AE', '#77A79E', '#96C6BC', '#68978F'], hedge: '#A6D0C4', banner: '#46C2D4'},
+};
+function hills(g, A, B, base, amp, col, phase) {
+  g.beginPath(); g.moveTo(0, B); for (let x = 0; x <= A; x += 8) g.lineTo(x, B - base * U + Math.sin(x / A * 7 + phase) * amp * U + Math.sin(x / A * 17 + phase * 2) * amp * .3 * U); g.lineTo(A, B); g.closePath(); inked(g, col, 2.2);
+}
+function castle(g, cx, gy, s) {
+  const W = '#EDE3F2', ROOF = '#8C84C2', WIN = '#F7D68C';
+  const tower = (x, w, h, roofH) => {
+    g.beginPath(); g.rect(cx + (x - w / 2) * s, gy - h * s, w * s, h * s); inked(g, W, 2);
+    P(g, [[cx + (x - w / 2 - .06) * s, gy - h * s], [cx + x * s, gy - (h + roofH) * s], [cx + (x + w / 2 + .06) * s, gy - h * s]]); inked(g, ROOF, 2);
+    g.strokeStyle = INK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx + x * s, gy - (h + roofH) * s); g.lineTo(cx + x * s, gy - (h + roofH + .22) * s); g.stroke();
+    P(g, [[cx + x * s, gy - (h + roofH + .22) * s], [cx + (x + .2) * s, gy - (h + roofH + .17) * s], [cx + x * s, gy - (h + roofH + .12) * s]]); g.fillStyle = C.rose; g.fill();
+    for (let k = 0; k < Math.floor(h / .45); k++) { g.beginPath(); g.ellipse(cx + x * s, gy - (h - .25 - k * .45) * s, .05 * s, .08 * s, 0, 0, Math.PI * 2); g.fillStyle = WIN; g.fill(); }
+  };
+  g.beginPath(); g.rect(cx - .9 * s, gy - .9 * s, 1.8 * s, .9 * s); inked(g, W, 2);
+  for (let i = 0; i < 7; i++) { g.beginPath(); g.rect(cx + (-.9 + i * .27) * s, gy - 1.0 * s, .15 * s, .12 * s); inked(g, W, 1.6); }
+  g.beginPath(); g.moveTo(cx - .16 * s, gy); g.lineTo(cx - .16 * s, gy - .3 * s); g.arc(cx, gy - .3 * s, .16 * s, Math.PI, 0); g.lineTo(cx + .16 * s, gy); g.closePath(); inked(g, '#5E4C7E', 1.8);
+  tower(-.95, .34, 1.35, .55); tower(.95, .34, 1.35, .55); tower(-.45, .3, 1.7, .5); tower(.48, .28, 1.55, .5); tower(0, .42, 2.15, .8);
+}
+function cloud(w) {
+  return card(w, w * .42, (g, A, B) => {
+    g.beginPath(); g.moveTo(A * .08, B * .95);
+    g.arc(A * .2, B * .7, B * .28, Math.PI, Math.PI * 1.7); g.arc(A * .42, B * .45, B * .4, Math.PI * 1.1, Math.PI * 1.9); g.arc(A * .68, B * .5, B * .34, Math.PI * 1.2, Math.PI * 1.95); g.arc(A * .86, B * .72, B * .24, Math.PI * 1.4, Math.PI * 2.2);
+    g.lineTo(A * .08, B * .95); g.closePath(); inked(g, '#FBF1EC', 2.2);
+    g.beginPath(); g.moveTo(A * .14, B * .86); g.lineTo(A * .9, B * .86); g.strokeStyle = 'rgba(200,170,200,.55)'; g.lineWidth = 3; g.stroke();
+  }, {pad: 6});
+}
+function skySheet(id, side) {
+  const th = TH[id], isl = ISLAND[id], n = byIsland.get(id).length;
+  return card(8.3, 5.0, (g, A, B) => {
+    const top = .42 * U;
+    g.beginPath(); g.moveTo(0, B); g.lineTo(0, top + .2 * U);
+    let x = 0; while (x < A) { const r = R(.34, .6) * U; g.arc(x + r, top + R(-.08, .12) * U, r, Math.PI, 0); x += 2 * r - R(.05, .15) * U; }
+    g.lineTo(A, B); g.closePath();
+    const sg = g.createLinearGradient(0, 0, 0, B); [0, .38, .66, 1].forEach((t, i) => sg.addColorStop(t, th.sky[i]));
+    g.save(); g.fillStyle = sg; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke(); g.clip();
+    for (let i = 0; i < 18; i++) { const cx = rnd() * A, cy = R(.15, .55) * B, r = R(.5, 1.2) * U; const rg = g.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, 'rgba(255,240,230,.10)'); rg.addColorStop(1, 'rgba(255,240,230,0)'); g.fillStyle = rg; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); }
+    for (let i = 0; i < (id === 'dreams' ? 140 : 80); i++) star4(g, rnd() * A, (.12 + rnd() * .5) * B, 3 + rnd() * 9, `rgba(255,240,200,${.35 + rnd() * .5})`);
+    if (side === 'L') {
+      const mx = A * .14, my = B * .3, mr = (id === 'love' ? .6 : .44) * U;
+      const halo = g.createRadialGradient(mx, my, mr * .8, mx, my, mr * 2.6); halo.addColorStop(0, 'rgba(255,244,214,.35)'); halo.addColorStop(1, 'rgba(255,244,214,0)'); g.fillStyle = halo; g.fillRect(mx - mr * 3, my - mr * 3, mr * 6, mr * 6);
+      circ(g, mx, my, mr); g.fillStyle = '#FFF4D6'; g.fill(); if (id !== 'love') { circ(g, mx + mr * .45, my - mr * .2, mr * .9); g.fillStyle = sg; g.fill(); }
+    } else {
+      g.strokeStyle = 'rgba(255,240,200,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(A * .82, B * .18); g.quadraticCurveTo(A * .7, B * .2, A * .6, B * .28); g.stroke(); star4(g, A * .82, B * .18, 16, '#FFF4D6');
+    }
+    if (id === 'dreams') { // constellations
+      g.strokeStyle = 'rgba(255,236,190,.55)'; g.lineWidth = 1.6;
+      for (let c = 0; c < 3; c++) { const pts = d3.range(5).map(() => [R(.1, .9) * A, R(.12, .45) * B]); g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); pts.forEach(([px, py]) => star4(g, px, py, 9, '#FFF4D6')); }
+    }
+    if (id === 'friendship' || id === 'acceptance') { // paper birds
+      for (let i = 0; i < 4; i++) { const bx = R(.3, .8) * A, by = R(.25, .45) * B; g.strokeStyle = 'rgba(255,248,231,.8)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(bx - 14, by); g.quadraticCurveTo(bx - 7, by - 9, bx, by); g.quadraticCurveTo(bx + 7, by - 9, bx + 14, by); g.stroke(); }
+    }
+    g.restore();
+    const bw = A * (side === 'L' ? .5 : .62), bh = .5 * U, bcx = A * (side === 'L' ? .68 : .5), bx = bcx - bw / 2, by = .62 * U;
+    P(g, [[bx - .35 * U, by + .1 * U], [bx, by + .1 * U], [bx, by + bh + .1 * U], [bx - .35 * U, by + bh + .1 * U], [bx - .2 * U, by + bh / 2 + .1 * U]]); inked(g, th.banner, 2.4);
+    P(g, [[bx + bw + .35 * U, by + .1 * U], [bx + bw, by + .1 * U], [bx + bw, by + bh + .1 * U], [bx + bw + .35 * U, by + bh + .1 * U], [bx + bw + .2 * U, by + bh / 2 + .1 * U]]); inked(g, th.banner, 2.4);
+    g.beginPath(); g.rect(bx, by, bw, bh); inked(g, C.cream, 2.6);
+    g.fillStyle = '#5E4030'; g.textAlign = 'center';
+    let label = side === 'L' ? `${isl.num}  ·  ${isl.name}` : `${isl.epithet}  ·  ${n} films`, fs = .26 * U;
+    g.font = `${fs}px ${FELLSC}`; while (g.measureText(label).width > bw - 20 && fs > 12) { fs -= 1; g.font = `${fs}px ${FELLSC}`; }
+    g.fillText(label, bcx, by + bh / 2 + fs * .35);
+  });
+}
+function house(g, x, gy, w, h, wall, roof) {
+  g.beginPath(); g.rect(x, gy - h, w, h); inked(g, wall, 2);
+  P(g, [[x - 6, gy - h], [x + w / 2, gy - h - w * .55], [x + w + 6, gy - h]]); inked(g, roof, 2);
+  g.fillStyle = C.win; const cols = Math.max(1, Math.round(w / (.22 * U))); for (let i = 0; i < cols; i++) for (let j = 0; j < Math.max(1, Math.round(h / (.3 * U)) - 1); j++) g.fillRect(x + w * (i + .5) / cols - .04 * U, gy - h + .12 * U + j * .3 * U, .08 * U, .11 * U);
+}
+function farSheet(id, side) {
+  const th = TH[id];
+  return card(8.3, 3.4, (g, A, B) => {
+    hills(g, A, B, 1.35, .22, th.hill[0], side === 'L' ? 1.3 : 2.6);
+    if (id === 'courage') {
+      for (let i = 0; i < 6; i++) { const px = A * (i + .5) / 6 + R(-20, 20), ph = R(1.9, 3.1) * U, pw = R(.9, 1.4) * U; P(g, [[px - pw, B - .9 * U], [px, B - ph], [px + pw, B - .9 * U]]); inked(g, '#8FAAB8', 2); P(g, [[px - pw * .3, B - ph + ph * .3], [px, B - ph], [px + pw * .3, B - ph + ph * .3], [px + pw * .1, B - ph + ph * .24], [px - pw * .1, B - ph + ph * .32]]); g.fillStyle = '#F4F1F6'; g.fill(); }
+    } else if (id === 'identity') {
+      for (let i = 0; i < 14; i++) { const px = R(.03, .97) * A, ph = R(.9, 2.3) * U, pw = R(.12, .22) * U; P(g, [[px - pw, B - 1.1 * U], [px, B - 1.1 * U - ph], [px + pw, B - 1.1 * U]]); inked(g, i % 2 ? '#D9CFF0' : '#C6B8E6', 1.8); }
+    } else if (id === 'acceptance') {
+      for (let i = 0; i < 9; i++) { const px = A * (i + .5) / 9, ph = R(.6, 1.3) * U, pw = R(.25, .38) * U, gy = B - 1.05 * U; g.beginPath(); g.rect(px - pw / 2, gy - ph, pw, ph); inked(g, '#E6E2EE', 1.8); g.beginPath(); g.ellipse(px, gy - ph, pw * .55, pw * .65, 0, Math.PI, 0); inked(g, RAINBOW[i % 6] + 'AA', 1.8); }
+    } else if (id === 'dreams') {
+      for (let i = 0; i < 5; i++) { const px = A * (i + .5) / 5 + R(-30, 30), gy = B - 1.1 * U - Math.sin(i * 1.4) * .15 * U; g.beginPath(); g.rect(px - .2 * U, gy - .35 * U, .4 * U, .35 * U); inked(g, '#DCD8EE', 1.8); g.beginPath(); g.arc(px, gy - .35 * U, .2 * U, Math.PI, 0); inked(g, '#E8C070', 1.8); }
+    } else if (id === 'love') {
+      castle(g, A * (side === 'L' ? .72 : .3), B - 1.3 * U, .45 * U);
+    } else if (id === 'childhood' && side === 'L') {
+      castle(g, A * .66, B - 1.25 * U, .95 * U);
+    } else {
+      for (let i = 0; i < 9; i++) { const hx = A * (.06 + i * .1) + R(-10, 10), hy = B - 1.05 * U - Math.sin(i * 1.3) * .12 * U; house(g, hx, hy, R(.28, .4) * U, R(.3, .5) * U, i % 2 ? '#EEDFE6' : '#E4DCEF', i % 3 ? '#9C8CC8' : '#C98BA5'); }
+    }
+    hills(g, A, B, .7, .14, th.hill[1], side === 'L' ? .4 : 1.9);
+    if (id === 'love' || id === 'friendship') { // a still lake / canal at the foot of the hills
+      g.beginPath(); g.ellipse(A / 2, B - .18 * U, A * .46, .2 * U, 0, 0, Math.PI * 2); inked(g, '#A9C3DD', 1.8);
+      g.strokeStyle = 'rgba(255,250,235,.8)'; g.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const lx = A * R(.12, .88); g.beginPath(); g.moveTo(lx, B - .2 * U + R(-8, 8)); g.lineTo(lx + R(20, 50), B - .2 * U + R(-8, 8)); g.stroke(); }
+    }
+  });
+}
+function forestSheet(id, side) {
+  const cols = TH[id].trees;
+  return card(8.3, 2.1, (g, A, B) => {
+    for (let i = 0; i < 26; i++) {
+      const x = (i + .5) / 26 * A + R(-12, 12), h = R(.9, 1.7) * U, col = cols[i % 4];
+      if (rnd() < (id === 'courage' ? .75 : .45)) { P(g, [[x - .32 * U, B - .2 * U], [x, B - h - .3 * U], [x + .32 * U, B - .2 * U]]); inked(g, col, 2); }
+      else { g.fillStyle = '#8A6A5A'; g.fillRect(x - 4, B - h * .55, 8, h * .55); circ(g, x, B - h * .62, R(.3, .42) * U); inked(g, col, 2); }
+    }
+    for (let i = 0; i < 26; i++) { circ(g, rnd() * A, B - R(.4, 1.5) * U, 3); g.fillStyle = 'rgba(255,236,160,.9)'; g.fill(); }
+    hills(g, A, B, .32, .06, TH[id].hedge, side === 'L' ? 0 : 3);
+  });
+}
+function frameTree(id, flip) {
+  const tc = TH[id].trees;
+  return card(1.7, 4.6, (g, A, B) => {
+    if (flip) { g.translate(A, 0); g.scale(-1, 1); }
+    g.beginPath(); g.moveTo(A * .42, B); g.bezierCurveTo(A * .3, B * .7, A * .62, B * .55, A * .45, B * .3); g.lineTo(A * .58, B * .3); g.bezierCurveTo(A * .74, B * .55, A * .5, B * .72, A * .62, B); g.closePath(); inked(g, '#9C7462', 2.4);
+    g.beginPath(); g.moveTo(A * .52, B * .45); g.quadraticCurveTo(A * .85, B * .4, A * .95, B * .33); g.strokeStyle = INK; g.lineWidth = 7; g.stroke(); g.strokeStyle = '#9C7462'; g.lineWidth = 4; g.stroke();
+    for (const [x, y, r, k] of [[.5, .2, .42, 0], [.22, .3, .3, 1], [.78, .27, .32, 2], [.4, .08, .3, 2], [.68, .1, .26, 1], [.55, .33, .28, 2]]) { circ(g, A * x, B * y, A * r); inked(g, tc[k], 2.4); }
+    for (let i = 0; i < 9; i++) { circ(g, A * R(.15, .85), B * R(.04, .36), .045 * U); g.fillStyle = i % 2 ? '#F6D6E2' : '#FFF4D6'; g.fill(); }
+    g.strokeStyle = INK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(A * .9, B * .34); g.lineTo(A * .9, B * .42); g.stroke();
+    P(g, [[A * .84, B * .42], [A * .96, B * .42], [A * .94, B * .48], [A * .86, B * .48]]); inked(g, C.win, 1.8);
+  });
+}
+function hedge(id) {
+  return card(8.5, .55, (g, A, B) => {
+    g.beginPath(); g.moveTo(0, B); let x = 0; while (x < A) { const r = R(.16, .26) * U; g.arc(x + r, B - .22 * U, r, Math.PI, 0); x += r * 1.7; } g.lineTo(A, B); g.closePath(); inked(g, TH[id].hedge, 2);
+    for (let i = 0; i < 46; i++) { const fx = rnd() * A, fy = B - R(.12, .4) * U; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; circ(g, fx + Math.cos(a) * 4, fy + Math.sin(a) * 4, 3); g.fillStyle = ['#F6D6E2', '#FFF4D6', '#D9CCF2'][i % 3]; g.fill(); } circ(g, fx, fy, 2); g.fillStyle = '#E8C070'; g.fill(); }
+  });
+}
+function tent(w, h, a, b) {
+  return card(w, h, (g, A, B) => {
+    const px = A / 2, wallTop = B * .52;
+    g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(px, B * .2); g.lineTo(px, 2); g.stroke();
+    P(g, [[px, 2], [px + .42 * U, .1 * U], [px, .2 * U]]); inked(g, C.gold, 2.2);
+    g.save(); g.beginPath(); g.rect(A * .1, wallTop, A * .8, B - wallTop); g.clip();
+    for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect(A * .1 + i * A * .08, wallTop, A * .08, B); } g.restore();
+    g.beginPath(); g.rect(A * .1, wallTop, A * .8, B - wallTop); g.strokeStyle = INK; g.lineWidth = 3.2; g.stroke();
+    g.beginPath(); g.moveTo(px - A * .12, B); g.lineTo(px - A * .12, B * .74); g.quadraticCurveTo(px, B * .58, px + A * .12, B * .74); g.lineTo(px + A * .12, B); g.closePath(); inked(g, C.plum, 2.6);
+    g.beginPath(); g.moveTo(px - A * .12, B * .74); g.quadraticCurveTo(px - A * .05, B * .85, px - A * .03, B); g.moveTo(px + A * .12, B * .74); g.quadraticCurveTo(px + A * .05, B * .85, px + A * .03, B); g.strokeStyle = C.gold; g.lineWidth = 3; g.stroke();
+    const roof = () => { g.beginPath(); g.moveTo(A * .03, wallTop + .06 * U); g.quadraticCurveTo(A * .28, B * .32, px, B * .2); g.quadraticCurveTo(A * .72, B * .32, A * .97, wallTop + .06 * U); g.closePath(); };
+    roof(); g.save(); g.clip(); for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(px, B * .2); g.lineTo(A * (i / 9), wallTop + .2 * U); g.lineTo(A * ((i + 1) / 9), wallTop + .2 * U); g.closePath(); g.fillStyle = i % 2 ? b : a; g.fill(); } g.restore();
+    roof(); g.strokeStyle = INK; g.lineWidth = 3.2; g.stroke();
+    for (let i = 0; i < 8; i++) { const x = A * .05 + i * A * .9 / 8, r = A * .9 / 16; g.beginPath(); g.arc(x + r, wallTop + .06 * U, r, 0, Math.PI); inked(g, i % 2 ? a : C.gold, 2.2); }
+  });
+}
+function tree(w, h, col) {
+  return card(w, h, (g, A, B) => {
+    g.beginPath(); g.moveTo(A / 2 - .07 * U, B); g.lineTo(A / 2 - .04 * U, B * .45); g.lineTo(A / 2 + .04 * U, B * .45); g.lineTo(A / 2 + .07 * U, B); g.closePath(); inked(g, '#A07050', 2.4);
+    for (const [dx, dy, r] of [[0, .3, .44], [-.25, .45, .3], [.25, .43, .32], [0, .14, .3]]) { circ(g, A / 2 + dx * A, B * dy, r * A); inked(g, col, 2.6); }
+    for (let i = 0; i < 7; i++) { circ(g, A / 2 + R(-.3, .3) * A, B * R(.12, .5), .035 * U); g.fillStyle = C.pink; g.fill(); }
+  });
+}
+function cart() {
+  return card(1.5, 1.5, (g, A, B) => {
+    g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(A * .5, B * .3); g.lineTo(A * .5, B * .58); g.stroke();
+    g.beginPath(); g.moveTo(A * .08, B * .32); g.quadraticCurveTo(A * .5, -B * .05, A * .92, B * .32); g.closePath(); g.save(); g.clip(); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? C.cream : C.teal; g.fillRect(A * (i / 8), 0, A / 8, B); } g.restore();
+    g.beginPath(); g.moveTo(A * .08, B * .32); g.quadraticCurveTo(A * .5, -B * .05, A * .92, B * .32); g.closePath(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    g.beginPath(); g.rect(A * .14, B * .56, A * .72, B * .28); inked(g, C.pink);
+    g.fillStyle = '#6F4B33'; g.font = `${.15 * U}px ${FELLSC}`; g.textAlign = 'center'; g.fillText('ICES', A / 2, B * .74);
+    for (const x of [.3, .7]) { circ(g, A * x, B * .88, .1 * U); inked(g, C.gold, 2.4); }
+    for (const [x, c] of [[.32, C.mint], [.5, C.pink], [.68, C.cream]]) { circ(g, A * x, B * .5, .08 * U); inked(g, c, 2); }
+  });
+}
+function lantern(col = C.win) { return card(.34, .5, (g, A, B) => { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(A / 2, 0); g.lineTo(A / 2, B * .2); g.stroke(); P(g, [[A * .15, B * .22], [A * .85, B * .22], [A * .72, B], [A * .28, B]]); inked(g, col, 2); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(A * .38, B * .35, A * .24, B * .45); }, {pad: 4}); }
+function hangStar(col = '#FFE7A6') { return card(.5, .5, (g, A, B) => { star4(g, A / 2, B / 2, A * .48, col); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); }, {pad: 4}); }
+
+/* ---------- Signature landmarks per island (decoration) ---------- */
+const SCENES = {
+  family(S) {
+    pop(card(4.6, 4.5, (g, A, B) => {
+      g.beginPath(); g.moveTo(A * .3, B); g.bezierCurveTo(A * .42, B * .8, A * .4, B * .6, A * .44, B * .42); g.lineTo(A * .56, B * .42); g.bezierCurveTo(A * .6, B * .6, A * .58, B * .8, A * .7, B); g.closePath(); inked(g, '#A27A62', 3);
+      for (const [x, y, r, c] of [[.5, .3, .3, '#7E9F76'], [.26, .36, .2, '#8BAA84'], [.74, .34, .21, '#8BAA84'], [.36, .16, .2, '#9BBB91'], [.64, .15, .2, '#9BBB91'], [.5, .1, .18, '#A9C79A']]) { circ(g, A * x, B * y, A * r); inked(g, c, 2.6); }
+      for (let i = 0; i < 10; i++) { const lx = A * R(.18, .82), ly = B * R(.3, .5); g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.moveTo(lx, ly - .25 * U); g.lineTo(lx, ly); g.stroke(); const gl = g.createRadialGradient(lx, ly + 10, 0, lx, ly + 10, 26); gl.addColorStop(0, 'rgba(255,220,140,.7)'); gl.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = gl; g.fillRect(lx - 26, ly - 16, 52, 52); P(g, [[lx - 8, ly], [lx + 8, ly], [lx + 6, ly + 18], [lx - 6, ly + 18]]); inked(g, C.win, 1.6); }
+      g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(A * .66, B * .5); g.lineTo(A * .66, B * .78); g.moveTo(A * .8, B * .48); g.lineTo(A * .8, B * .78); g.stroke(); g.beginPath(); g.rect(A * .64, B * .78, A * .18, 10); inked(g, C.coral, 2);
+    }), -4.5, -2.9, {delay: .08});
+    pop(card(5.2, 2.7, (g, A, B) => {
+      [[.02, .3, 1.5, '#F5E4CC', '#C97E62'], [.36, .26, 1.9, '#F1DDE3', '#9C7DB8'], [.7, .28, 1.45, '#E8EAD6', '#C9945E']].forEach(([x, w, h, wall, roof]) => {
+        const hx = A * x, hw = A * w, hh = h * U * .62, gy = B;
+        g.beginPath(); g.rect(hx + hw * .62, gy - hh - hw * .42, hw * .1, hw * .3); inked(g, '#B49484', 2);
+        house(g, hx, gy, hw, hh, wall, roof);
+        g.beginPath(); g.rect(hx + hw * .42, gy - .45 * U, hw * .16, .45 * U); inked(g, '#7C5A4A', 1.8);
+        for (let k = 0; k < 3; k++) { circ(g, hx + hw * .67 + k * 8, gy - hh - hw * .5 - k * 20, 9 + k * 3); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill(); }
+      });
+    }), 4.4, -2.6, {delay: .14});
+    pop(card(1.5, 1.35, (g, A, B) => {
+      g.beginPath(); g.ellipse(A / 2, B * .85, A * .48, B * .14, 0, 0, Math.PI * 2); inked(g, '#D9CFC4', 2.4);
+      g.beginPath(); g.rect(A * .44, B * .35, A * .12, B * .5); inked(g, '#D9CFC4', 2);
+      g.beginPath(); g.ellipse(A / 2, B * .36, A * .24, B * .07, 0, 0, Math.PI * 2); inked(g, '#D9CFC4', 2);
+      g.strokeStyle = '#8FC2E0'; g.lineWidth = 5; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(A / 2, B * .2); g.quadraticCurveTo(A / 2 + s * A * .3, B * .05, A / 2 + s * A * .4, B * .76); g.stroke(); }
+      g.beginPath(); g.ellipse(A / 2, B * .8, A * .4, B * .06, 0, 0, Math.PI * 2); g.fillStyle = '#A9D2EA'; g.fill();
+    }), 1.6, -1.1, {delay: .35});
+    pop(card(3.0, .7, (g, A, B) => { for (let i = 0; i < 12; i++) { const x = (i + .5) / 12 * A; P(g, [[x - 9, B], [x - 9, B * .25], [x, 0], [x + 9, B * .25], [x + 9, B]]); inked(g, C.cream, 2); } g.beginPath(); g.rect(0, B * .45, A, 9); inked(g, C.cream, 2); }), -6.4, -.65, {delay: .5});
+    pop(tree(1.3, 1.9, '#A6C79A'), -1.4, -.7, {delay: .45});
+    pop(tree(1.2, 1.8, '#9BBB91'), 7.4, -1.2, {delay: .5});
+  },
+  identity(S) {
+    pop(card(2.5, 4.1, (g, A, B) => {
+      g.strokeStyle = INK; g.lineWidth = 3; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(A / 2 + s * A * .1, B * .82); g.lineTo(A / 2 + s * A * .34, B); g.stroke(); }
+      g.beginPath(); g.ellipse(A / 2, B * .43, A * .46, B * .42, 0, 0, Math.PI * 2); inked(g, C.gold, 3);
+      g.beginPath(); g.ellipse(A / 2, B * .43, A * .38, B * .35, 0, 0, Math.PI * 2);
+      const gl = g.createLinearGradient(0, B * .1, A, B * .8); gl.addColorStop(0, '#F4EEFF'); gl.addColorStop(.5, '#C8B8EC'); gl.addColorStop(1, '#8F7FC8'); inked(g, gl, 2);
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 6; g.beginPath(); g.moveTo(A * .3, B * .26); g.lineTo(A * .45, B * .16); g.moveTo(A * .3, B * .36); g.lineTo(A * .55, B * .2); g.stroke();
+      for (let i = 0; i < 7; i++) star4(g, A * R(.28, .72), B * R(.18, .66), R(5, 11), '#FFFFFF');
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; circ(g, A / 2 + Math.cos(a) * A * .42, B * .43 + Math.sin(a) * B * .385, 5); g.fillStyle = '#FFF4D6'; g.fill(); }
+      star4(g, A / 2, B * .02 + 12, 20, C.gold);
+    }), -4.2, -2.9, {delay: .08});
+    pop(card(3.3, 2.9, (g, A, B) => {
+      const cr = (x, w, h, c1, c2) => { P(g, [[x - w, B], [x - w * 1.1, B - h * .7], [x, B - h], [x + w * 1.1, B - h * .7], [x + w, B]]); inked(g, c1, 2.2); P(g, [[x, B], [x, B - h], [x + w * 1.1, B - h * .7], [x + w, B]]); g.fillStyle = c2; g.fill(); };
+      [[.2, .16, 1.6], [.38, .2, 2.6], [.55, .14, 1.9], [.7, .2, 2.3], [.86, .13, 1.4], [.47, .12, 1.2]].forEach(([x, w, h], i) => cr(A * x, A * w * .6, h * U, i % 2 ? '#E7DEFA' : '#CBBDF0', 'rgba(120,100,190,.25)'));
+    }), 3.3, -2.6, {delay: .14});
+    const tall = (col) => card(1.0, 3.8, (g, A, B) => { g.fillStyle = '#8E7A90'; g.fillRect(A / 2 - 4, B * .2, 8, B * .8); for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(A / 2, B * (.12 + k * .17), A * (.3 + k * .05), B * .07, 0, 0, Math.PI * 2); inked(g, col, 2); } });
+    pop(tall('#A9A3D8'), -7.3, -3.1, {delay: .2}); pop(tall('#BBB3E3'), 6.9, -3.0, {delay: .22}); pop(tall('#9E98CF'), 1.2, -2.9, {delay: .18});
+    const shrooms = () => card(1.6, 1.0, (g, A, B) => { [[.25, .5, .7], [.55, .7, .9], [.8, .4, .55]].forEach(([x, s, hh]) => { g.beginPath(); g.rect(A * x - 6 * s, B * (1 - hh * .7), 12 * s, B * hh * .7); inked(g, '#F4EDE4', 1.8); g.beginPath(); g.ellipse(A * x, B * (1 - hh * .7), A * .15 * s * 1.3, B * .22 * s, 0, Math.PI, 0); g.closePath(); inked(g, '#B79BE0', 2); for (let k = 0; k < 3; k++) { circ(g, A * x + (k - 1) * 9 * s, B * (1 - hh * .78), 3.5 * s); g.fillStyle = '#FFF'; g.fill(); } }); });
+    pop(shrooms(), -1.6, -.8, {delay: .45}); pop(shrooms(), 7.2, -.8, {delay: .5});
+  },
+  childhood(S) {
+pop(tent(3.0, 2.9, C.pink, C.cream), -2.15, -2.55, {delay: .15});
+pop(tent(1.7, 1.9, C.teal, C.cream), -8.1, -2.0, {delay: .3});
+pop(tree(1.4, 2.1, C.mint), -3.9, -1.0, {delay: .45});
+pop(cart(), -5.15, -.55, {delay: .55});
+pop(tree(1.3, 1.9, '#B4DFA6'), 6.55, -1.0, {delay: .5});
+pop(tree(1.1, 1.6, C.mint), -0.95, -.25, {delay: .6});
+/* ---------- Ferris wheel (left page): frame + turning wheel + level cabins ---------- */
+const HUB = 2.75, RIM = 1.72;
+const ferris = pop(card(4.2, 3.2, (g, A, B) => {
+  const hx = A / 2, hy = B - HUB * U;
+  for (const s of [-1, 1]) { P(g, [[hx - 6, hy], [hx + 6, hy], [hx + s * 1.55 * U + 10, B - .25 * U], [hx + s * 1.55 * U - 10, B - .25 * U]]); inked(g, C.cream, 2.8); }
+  g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(hx - .8 * U, B - 1.6 * U); g.lineTo(hx + .8 * U, B - 1.6 * U); g.stroke();
+  g.beginPath(); g.rect(A * .12, B - .3 * U, A * .76, .3 * U); inked(g, C.pink);
+  for (let i = 0; i < 9; i++) { circ(g, A * .16 + i * A * .085, B - .15 * U, .04 * U); g.fillStyle = C.gold; g.fill(); }
+}), -6.2, -3.05, {delay: .05});
+const wheelCard = card(3.7, 3.7, (g, A, B) => {
+  const cx = A / 2, cy = B / 2, r = RIM * U;
+  g.strokeStyle = INK; g.lineWidth = 2.5;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.stroke(); }
+  for (const [rr, w, c] of [[r, 16, C.pink], [r * .72, 7, C.cream]]) { circ(g, cx, cy, rr); g.strokeStyle = INK; g.lineWidth = w + 5; g.stroke(); g.strokeStyle = c; g.lineWidth = w; g.stroke(); }
+  for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2; circ(g, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 6); g.fillStyle = i % 2 ? '#FFF4D6' : C.gold; g.fill(); }
+  circ(g, cx, cy, .2 * U); inked(g, C.gold); star4(g, cx, cy, .14 * U, INK);
+}, {pad: 6});
+const wheel = new THREE.Group(); wheel.position.set(0, HUB, .05); wheel.add(cardMesh(wheelCard, 'center')); ferris.inner.add(wheel);
+const cabins = [C.teal, C.gold, C.lilac, C.coral, C.teal, C.pink, C.lilac, C.gold].map((col, i) => {
+  const m = cardMesh(card(.52, .62, (g, A, B) => { g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(A / 2, 0); g.lineTo(A / 2, B * .3); g.stroke(); g.beginPath(); g.moveTo(A * .1, B * .4); g.lineTo(A * .9, B * .4); g.lineTo(A * .78, B); g.lineTo(A * .22, B); g.closePath(); inked(g, col, 2.6); g.beginPath(); g.moveTo(A * .05, B * .4); g.quadraticCurveTo(A / 2, B * .12, A * .95, B * .4); g.closePath(); inked(g, C.cream, 2.2); }, {pad: 5}), 'top');
+  ferris.inner.add(m); return m;
+});
+
+/* ---------- Carousel (right page): canopy + platform card, bobbing horses ---------- */
+const HORSE_X = [-1.3, 0, 1.3];
+const carousel = pop(card(4.5, 4.3, (g, A, B) => {
+  const cx = A / 2, vb = 1.55 * U, plat = B - .48 * U;
+  g.beginPath(); g.rect(cx - 1.75 * U, vb, 3.5 * U, plat - vb); inked(g, '#7E5FA8', 2.8);
+  for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(cx - 1.46 * U + i * .58 * U, vb + .55 * U, .17 * U, .3 * U, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(255,244,214,.32)'; g.fill(); g.strokeStyle = C.gold; g.lineWidth = 3; g.stroke(); }
+  for (const hx of HORSE_X) { const x = cx + hx * U; g.fillStyle = C.gold; g.fillRect(x - 6, vb, 12, plat - vb); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(x - 6, vb, 12, plat - vb); }
+  g.beginPath(); g.ellipse(cx, plat + .1 * U, 2.15 * U, .32 * U, 0, 0, Math.PI * 2); inked(g, C.cream, 3);
+  g.beginPath(); g.rect(cx - 2.15 * U, plat + .1 * U, 4.3 * U, .3 * U); inked(g, C.pink, 3);
+  for (let i = 0; i < 14; i++) { circ(g, cx - 2 * U + i * .31 * U, plat + .25 * U, .045 * U); g.fillStyle = '#FFF4D6'; g.fill(); }
+  const roof = () => { g.beginPath(); g.moveTo(cx, .32 * U); g.quadraticCurveTo(cx - 1.2 * U, .9 * U, cx - 2.25 * U, 1.25 * U); g.lineTo(cx + 2.25 * U, 1.25 * U); g.quadraticCurveTo(cx + 1.2 * U, .9 * U, cx, .32 * U); g.closePath(); };
+  roof(); g.save(); g.clip(); for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(cx, .3 * U); g.lineTo(cx - 2.3 * U + i * 4.6 * U / 12, 1.3 * U); g.lineTo(cx - 2.3 * U + (i + 1) * 4.6 * U / 12, 1.3 * U); g.closePath(); g.fillStyle = i % 2 ? C.cream : C.pink; g.fill(); } g.restore();
+  roof(); g.strokeStyle = INK; g.lineWidth = 3.2; g.stroke();
+  g.beginPath(); g.rect(cx - 2.25 * U, 1.22 * U, 4.5 * U, .26 * U); inked(g, C.gold, 3);
+  for (let i = 0; i < 12; i++) { const r = 4.5 * U / 24, x = cx - 2.25 * U + r + i * 2 * r; g.beginPath(); g.arc(x, 1.48 * U, r, 0, Math.PI); inked(g, i % 2 ? C.pink : C.teal, 2.2); circ(g, x, 1.35 * U, .04 * U); g.fillStyle = '#FFF4D6'; g.fill(); }
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, .32 * U); g.lineTo(cx, 2); g.stroke(); P(g, [[cx, 2], [cx + .4 * U, .1 * U], [cx, .2 * U]]); inked(g, C.teal, 2.2);
+  g.fillStyle = '#6F4B33'; g.font = `${.17 * U}px ${FELLSC}`; g.textAlign = 'center'; g.fillText('CAROUSEL', cx, 1.4 * U);
+}), 3.7, -2.75, {delay: .1});
+function horseArt(body, saddle, mane) {
+  return card(1.1, 1.25, (g, A, B) => {
+    g.save(); g.scale(A / 100, B / 114);
+    g.fillStyle = C.gold; g.fillRect(43, 0, 8, 114); g.strokeStyle = INK; g.lineWidth = 1.6; g.strokeRect(43, 0, 8, 114);
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(20, 50); g.quadraticCurveTo(2, 52, 6, 76); g.quadraticCurveTo(14, 62, 22, 58); g.closePath(); inked(g, mane, 2.4);
+    for (const [a, b, c] of [[[30, 64], [22, 82], [28, 96]], [[38, 66], [36, 84], [44, 96]], [[62, 62], [74, 74], [82, 70]], [[68, 60], [80, 66], [88, 58]]]) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.strokeStyle = INK; g.lineWidth = 7; g.stroke(); g.strokeStyle = body; g.lineWidth = 4; g.stroke(); }
+    g.beginPath(); g.ellipse(46, 56, 27, 13, 0, 0, Math.PI * 2); inked(g, body, 2.4);
+    P(g, [[60, 50], [70, 26], [82, 24], [74, 56]]); inked(g, body, 2.4);
+    g.beginPath(); g.ellipse(86, 30, 12, 7, .55, 0, Math.PI * 2); inked(g, body, 2.4);
+    P(g, [[74, 20], [77, 12], [80, 21]]); inked(g, body, 2);
+    g.beginPath(); g.moveTo(70, 22); g.quadraticCurveTo(62, 30, 64, 46); g.quadraticCurveTo(58, 34, 66, 22); g.closePath(); inked(g, mane, 2);
+    g.beginPath(); g.ellipse(46, 45, 11, 5, 0, 0, Math.PI * 2); inked(g, saddle, 2);
+    circ(g, 85, 27, 1.8); g.fillStyle = INK; g.fill();
+    g.restore();
+  }, {pad: 5});
+}
+const horses = [[C.cream, C.pink, C.lilac], ['#E9DDF8', C.teal, C.pink], [C.cream, C.gold, C.coral]].map(([b, s, m], i) => {
+  const h = cardMesh(horseArt(b, s, m)); h.position.set(HORSE_X[i], .55, .32); carousel.inner.add(h); return h;
+});
+
+/* ---------- Helter-skelter, ticket booth, balloons, train ---------- */
+pop(card(1.55, 4.0, (g, A, B) => {
+  const cx = A / 2;
+  g.beginPath(); g.moveTo(cx - .52 * U, B); g.lineTo(cx - .36 * U, .95 * U); g.lineTo(cx + .36 * U, .95 * U); g.lineTo(cx + .52 * U, B); g.closePath(); g.save(); g.clip();
+  for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? C.cream : C.teal; g.fillRect(0, .95 * U + i * .17 * U, A, .17 * U); }
+  g.strokeStyle = C.coral; g.lineWidth = 14; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(0, 1.3 * U + i * .62 * U); g.lineTo(A, 1.0 * U + i * .62 * U + .5 * U); g.stroke(); } g.restore();
+  g.beginPath(); g.moveTo(cx - .52 * U, B); g.lineTo(cx - .36 * U, .95 * U); g.lineTo(cx + .36 * U, .95 * U); g.lineTo(cx + .52 * U, B); g.closePath(); g.strokeStyle = INK; g.lineWidth = 3.2; g.stroke();
+  P(g, [[cx - .5 * U, .98 * U], [cx, .25 * U], [cx + .5 * U, .98 * U]]); inked(g, C.pink);
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, .25 * U); g.lineTo(cx, 2); g.stroke(); P(g, [[cx, 2], [cx + .36 * U, .1 * U], [cx, .19 * U]]); inked(g, C.gold, 2);
+  g.beginPath(); g.moveTo(cx - .14 * U, B); g.lineTo(cx - .14 * U, B - .32 * U); g.arc(cx, B - .32 * U, .14 * U, Math.PI, 0); g.lineTo(cx + .14 * U, B); inked(g, C.plum, 2.4);
+}), 7.55, -3.35, {delay: .25});
+pop(card(1.25, 1.65, (g, A, B) => {
+  g.beginPath(); g.rect(A * .12, B * .38, A * .76, B * .62); inked(g, C.cream);
+  g.beginPath(); g.rect(A * .25, B * .5, A * .5, B * .22); inked(g, '#3B2B5A', 2.4);
+  g.beginPath(); g.moveTo(A * .02, B * .4); g.lineTo(A * .1, B * .14); g.lineTo(A * .9, B * .14); g.lineTo(A * .98, B * .4); g.closePath(); g.save(); g.clip(); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? C.cream : C.coral; g.fillRect(A * i / 8, 0, A / 8, B); } g.restore();
+  g.beginPath(); g.moveTo(A * .02, B * .4); g.lineTo(A * .1, B * .14); g.lineTo(A * .9, B * .14); g.lineTo(A * .98, B * .4); g.closePath(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+  g.beginPath(); g.rect(A * .18, 2, A * .64, B * .13); inked(g, C.gold, 2.4);
+  g.fillStyle = '#6F4B33'; g.font = `${.13 * U}px ${FELLSC}`; g.textAlign = 'center'; g.fillText('TICKETS', A / 2, B * .1);
+}), 1.3, -.95, {delay: .35});
+const balloons = pop(card(1.4, 2.9, (g, A, B) => {
+  const ox = A / 2, oy = B;
+  const bs = [[-.38, .55, C.pink], [.12, .35, C.sky], [.42, .75, C.gold], [-.12, .95, C.teal], [-.5, 1.25, C.lilac], [.3, 1.2, C.coral]];
+  g.strokeStyle = 'rgba(91,58,63,.8)'; g.lineWidth = 1.6; for (const [x, y] of bs) { g.beginPath(); g.moveTo(ox, oy); g.quadraticCurveTo(ox + x * U * .3, (oy + y * U) / 2 + .4 * U, ox + x * U, y * U + .4 * U); g.stroke(); }
+  for (const [x, y, c] of bs) { g.beginPath(); g.ellipse(ox + x * U, y * U, .27 * U, .33 * U, 0, 0, Math.PI * 2); inked(g, c, 2.4); g.beginPath(); g.ellipse(ox + x * U - .09 * U, y * U - .1 * U, .06 * U, .1 * U, -.4, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); P(g, [[ox + x * U - 6, y * U + .33 * U], [ox + x * U + 6, y * U + .33 * U], [ox + x * U, y * U + .27 * U]]); g.fillStyle = c; g.fill(); }
+}), .85, -1.15, {delay: .4, tilt: -.16});
+const train = pop(card(2.75, 1.05, (g, A, B) => {
+  const wy = B - .14 * U;
+  const wheels = xs => xs.forEach(x => { circ(g, x * U, wy, .13 * U); inked(g, '#4A3A5A', 2.4); circ(g, x * U, wy, .04 * U); g.fillStyle = C.gold; g.fill(); });
+  for (const [x0, col] of [[0, C.lilac], [.8, C.pink]]) { g.beginPath(); g.rect(x0 * U + 4, B * .38, .72 * U, B * .45); inked(g, col); g.beginPath(); g.rect(x0 * U + .12 * U, B * .46, .48 * U, B * .17); inked(g, '#FFF4D6', 2); wheels([x0 + .18, x0 + .56]); }
+  g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(.74 * U, B * .72); g.lineTo(.84 * U, B * .72); g.moveTo(1.54 * U, B * .72); g.lineTo(1.64 * U, B * .72); g.stroke();
+  const ex = 1.62 * U; g.beginPath(); g.rect(ex, B * .48, .8 * U, B * .35); inked(g, C.coral);
+  g.beginPath(); g.rect(ex, B * .2, .36 * U, B * .32); inked(g, C.teal); g.beginPath(); g.rect(ex - .04 * U, B * .14, .44 * U, B * .08); inked(g, INK, 2);
+  g.beginPath(); g.moveTo(ex + .55 * U, B * .48); g.lineTo(ex + .5 * U, B * .22); g.lineTo(ex + .7 * U, B * .22); g.lineTo(ex + .66 * U, B * .48); g.closePath(); inked(g, C.gold, 2.4);
+  P(g, [[ex + .8 * U, B * .62], [ex + 1.05 * U, B * .86], [ex + .8 * U, B * .86]]); inked(g, C.gold, 2.4);
+  wheels([1.82, 2.12]); circ(g, ex + .62 * U, wy, .18 * U); inked(g, '#4A3A5A', 2.4);
+  for (const [x, y, r] of [[.62, .1, .1], [.5, .02, .07]]) { circ(g, ex + x * U, y * U + 8, r * U); g.fillStyle = 'rgba(255,255,255,.9)'; g.fill(); g.strokeStyle = 'rgba(91,58,63,.5)'; g.lineWidth = 1.5; g.stroke(); }
+}), 4.6, .15, {delay: .55, tilt: -.05});
+    S.updates.push(time => {
+      wheel.rotation.z = -time * .22;
+      cabins.forEach((m, i) => { const a = i / cabins.length * Math.PI * 2 - time * .22; m.position.set(Math.cos(a) * RIM, HUB + Math.sin(a) * RIM, .11); });
+      horses.forEach((h, i) => { h.position.y = .55 + .2 * (1 + Math.sin(time * 1.9 + i * 2.1)); });
+      balloons.inner.rotation.z = Math.sin(time * .9) * .05;
+      train.hinge.position.x = 4.75 + 2.55 * Math.sin(time * .3);
+    });
+  },
+  love(S) {
+    pop(card(4.4, 4.6, (g, A, B) => {
+      g.beginPath(); g.moveTo(0, B); g.quadraticCurveTo(A * .2, B - 1.0 * U, A * .5, B - 1.1 * U); g.quadraticCurveTo(A * .8, B - 1.0 * U, A, B); g.closePath(); inked(g, '#B8A3B8', 2.4);
+      castle(g, A / 2, B - 1.05 * U, 1.35 * U);
+    }), -4.3, -3.0, {delay: .08});
+    pop(card(2.8, 3.1, (g, A, B) => {
+      g.beginPath(); g.rect(A * .08, B * .88, A * .84, B * .12); inked(g, '#E9E1DA', 2.2);
+      for (let i = 0; i < 5; i++) { const x = A * (.14 + i * .18); g.beginPath(); g.rect(x - 6, B * .42, 12, B * .46); inked(g, '#F4EEE8', 1.8); }
+      g.beginPath(); g.moveTo(A * .04, B * .44); g.quadraticCurveTo(A / 2, -B * .05, A * .96, B * .44); g.closePath(); inked(g, '#D9A3BC', 2.4);
+      g.beginPath(); g.rect(A * .04, B * .4, A * .92, B * .06); inked(g, C.gold, 2);
+      for (let i = 0; i < 16; i++) { circ(g, A * R(.05, .95), B * R(.45, .9), R(6, 11)); inked(g, i % 2 ? '#C9638A' : '#E59BB6', 1.4); }
+    }), 3.7, -2.6, {delay: .14});
+    pop(card(2.0, 2.5, (g, A, B) => {
+      g.beginPath(); g.moveTo(A * .12, B); g.lineTo(A * .12, B * .45); g.arc(A / 2, B * .45, A * .38, Math.PI, 0); g.lineTo(A * .88, B); g.strokeStyle = INK; g.lineWidth = 16; g.stroke(); g.strokeStyle = '#8FB08C'; g.lineWidth = 11; g.stroke();
+      for (let i = 0; i < 22; i++) { const a = Math.PI + rnd() * Math.PI, onArc = rnd() < .6; const x = onArc ? A / 2 + Math.cos(a) * A * .38 : A * (rnd() < .5 ? .12 : .88), y = onArc ? B * .45 + Math.sin(a) * A * .38 : B * R(.45, .95); circ(g, x, y, R(7, 11)); inked(g, i % 3 ? '#D9628F' : '#F2A7C3', 1.4); }
+    }), -1.5, -1.0, {delay: .4});
+    pop(card(2.2, 3.0, (g, A, B) => {
+      g.fillStyle = '#8E7A6E'; g.fillRect(A / 2 - 8, B * .3, 16, B * .7);
+      circ(g, A / 2, B * .3, A * .34); inked(g, '#9FB59C', 2.2);
+      g.strokeStyle = '#87A487'; g.lineWidth = 4; for (let i = 0; i < 18; i++) { const x = A * (.14 + i * .04); g.beginPath(); g.moveTo(x, B * .3); g.quadraticCurveTo(x + R(-10, 10), B * .55, x + R(-6, 6), B * R(.62, .82)); g.stroke(); }
+    }), 7.2, -2.0, {delay: .3});
+    const sky = pop(null, 1.9, -3.4, {delay: .25});
+    const ls = [[-1.2, 3.4], [-.2, 4.0], [.9, 3.6], [2.4, 4.2], [3.7, 3.5], [-2.6, 3.9]].map(([x, y], i) => { const m = cardMesh(lantern(i % 2 ? '#F7D68C' : '#F4B8A0'), 'top'); m.position.set(x, y, .1); sky.inner.add(m); return {m, y, ph: i * 1.3}; });
+    S.updates.push(t => ls.forEach(l => { l.m.position.y = l.y + Math.sin(t * .7 + l.ph) * .12; l.m.rotation.z = Math.sin(t * .9 + l.ph) * .08; }));
+  },
+  friendship(S) {
+    const row = (w, h, cols) => card(w, h, (g, A, B) => { const n = cols.length, hw = A / n; cols.forEach((c, i) => { const hh = B * R(.55, .78); g.beginPath(); g.rect(i * hw + 2, B - hh, hw - 4, hh); inked(g, c, 2); P(g, [[i * hw - 2, B - hh], [i * hw + hw / 2, B - hh - hw * .5], [i * hw + hw + 2, B - hh]]); inked(g, i % 2 ? '#C77D62' : '#A86E5E', 2); g.fillStyle = C.win; for (let r = 0; r < 3; r++) for (let k = 0; k < 2; k++) g.fillRect(i * hw + hw * (.22 + k * .38), B - hh + .2 * U + r * .42 * U, hw * .2, .16 * U); g.beginPath(); g.rect(i * hw + hw * .16, B - hh + .58 * U, hw * .68, 5); inked(g, '#6E5A50', 1.4); g.beginPath(); g.rect(i * hw + hw * .38, B - .4 * U, hw * .24, .4 * U); inked(g, '#6E5A50', 1.6); }); });
+    pop(row(6.0, 3.4, ['#F3D8B6', '#E9C2C2', '#CFE0D0', '#F1E2A9', '#D9CCEB']), -4.6, -3.0, {delay: .08});
+    pop(row(4.4, 3.0, ['#CFE0D0', '#F3D8B6', '#D9CCEB', '#E9C2C2']), 5.6, -3.2, {delay: .12});
+    pop(card(4.2, 1.8, (g, A, B) => {
+      g.beginPath(); g.rect(0, B * .72, A, B * .28); inked(g, '#9EC3DA', 2);
+      g.beginPath(); g.moveTo(0, B * .72); g.lineTo(0, B * .4); g.lineTo(A, B * .4); g.lineTo(A, B * .72); g.lineTo(A * .78, B * .72); g.quadraticCurveTo(A / 2, B * .05, A * .22, B * .72); g.closePath(); inked(g, '#D9CBB8', 2.4);
+      g.strokeStyle = INK; g.lineWidth = 2; for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo(A * (i + .5) / 14, B * .4); g.lineTo(A * (i + .5) / 14, B * .26); g.stroke(); } g.beginPath(); g.moveTo(0, B * .26); g.lineTo(A, B * .26); g.stroke();
+      for (const x of [.05, .95]) { g.fillStyle = '#5E5060'; g.fillRect(A * x - 3, 0, 6, B * .4); circ(g, A * x, 6, 9); inked(g, C.win, 1.6); }
+    }), 2.6, -1.7, {delay: .3});
+    pop(card(2.2, 1.4, (g, A, B) => { [[.25, '#E59BB6'], [.72, '#8FC9BD']].forEach(([x, c]) => { g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(A * x, B * .35); g.lineTo(A * x, B); g.stroke(); g.beginPath(); g.moveTo(A * x - .45 * U, B * .4); g.quadraticCurveTo(A * x, -B * .1, A * x + .45 * U, B * .4); g.closePath(); inked(g, c, 2); g.beginPath(); g.ellipse(A * x, B * .82, .26 * U, .06 * U, 0, 0, Math.PI * 2); inked(g, C.cream, 1.6); }); }), -1.8, -.8, {delay: .45});
+    const boat = pop(card(1.6, .8, (g, A, B) => { g.beginPath(); g.moveTo(0, B * .4); g.lineTo(A, B * .4); g.lineTo(A * .82, B); g.lineTo(A * .18, B); g.closePath(); inked(g, '#C77D62', 2.2); g.beginPath(); g.rect(0, B * .4, A, 6); inked(g, C.cream, 1.6); g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(A * .3, B * .4); g.lineTo(A * .1, 0); g.stroke(); }), 7.0, -.9, {delay: .5});
+    S.updates.push(t => { boat.inner.rotation.z = Math.sin(t * 1.3) * .05; });
+  },
+  courage(S) {
+    pop(card(5.8, 4.6, (g, A, B) => {
+      [[.25, .58, 1.0, '#7F9AA8'], [.55, 1.0, 1.0, '#6F8C9C'], [.82, .7, 1.0, '#879FAC']].forEach(([x, h, w, c]) => { const px = A * x, ph = B * h; P(g, [[px - A * .3 * w, B], [px - A * .06, B - ph * .82], [px, B - ph], [px + A * .05, B - ph * .86], [px + A * .3 * w, B]]); inked(g, c, 2.4); P(g, [[px - A * .09, B - ph * .74], [px - A * .06, B - ph * .82], [px, B - ph], [px + A * .05, B - ph * .86], [px + A * .08, B - ph * .76], [px + A * .02, B - ph * .8], [px - A * .03, B - ph * .72]]); g.fillStyle = '#F4F1F6'; g.fill(); });
+      const wx = A * .55; g.beginPath(); g.moveTo(wx - 22, B * .32); g.lineTo(wx + 22, B * .32); g.lineTo(wx + 34, B); g.lineTo(wx - 34, B); g.closePath(); inked(g, '#A9D2EA', 2);
+      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { const x = wx - 18 + i * 7; g.beginPath(); g.moveTo(x, B * .34); g.lineTo(x + (i - 2.5) * 3, B * .98); g.stroke(); }
+      for (let i = 0; i < 9; i++) { const x = A * R(.05, .95); P(g, [[x - 18, B], [x, B - R(.5, .9) * U], [x + 18, B]]); inked(g, '#4F7F68', 1.8); }
+    }), -4.4, -3.2, {delay: .08});
+    const ship = pop(card(3.2, 3.4, (g, A, B) => {
+      g.beginPath(); g.moveTo(A * .05, B * .72); g.lineTo(A * .95, B * .72); g.lineTo(A * .8, B * .94); g.lineTo(A * .2, B * .94); g.closePath(); inked(g, '#A0705A', 2.6);
+      g.fillStyle = C.win; for (let i = 0; i < 5; i++) { circ(g, A * (.28 + i * .11), B * .8, 6); g.fill(); }
+      g.strokeStyle = INK; g.lineWidth = 4; for (const x of [.38, .64]) { g.beginPath(); g.moveTo(A * x, B * .72); g.lineTo(A * x, B * .06); g.stroke(); }
+      for (const [x, y0, y1, w] of [[.38, .12, .4, .2], [.38, .44, .68, .24], [.64, .08, .36, .18], [.64, .4, .68, .22]]) { g.beginPath(); g.moveTo(A * x - A * w * .5, B * y0); g.quadraticCurveTo(A * x + A * w * .25, B * (y0 + y1) / 2, A * x - A * w * .5, B * y1); g.lineTo(A * x + A * w * .5, B * y1); g.quadraticCurveTo(A * x + A * w * .95, B * (y0 + y1) / 2, A * x + A * w * .5, B * y0); g.closePath(); inked(g, '#F7F0E0', 2); }
+      P(g, [[A * .64, B * .06], [A * .76, B * .09], [A * .64, B * .12]]); g.fillStyle = '#D9628F'; g.fill();
+    }), 3.8, -2.6, {delay: .14});
+    pop(card(6.6, .75, (g, A, B) => { g.beginPath(); g.moveTo(0, B); let x = 0; while (x < A) { const r = .22 * U; g.arc(x + r, B * .55, r, Math.PI, 0); x += 2 * r; } g.lineTo(A, B); g.closePath(); inked(g, '#7FB2D2', 2.2); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2.5; for (let i = 0; i < 16; i++) { const wx = A * R(.03, .97); g.beginPath(); g.arc(wx, B * .8, 10, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); } }), 4.3, -1.75, {delay: .3});
+    pop(card(1.2, 3.7, (g, A, B) => { P(g, [[A * .22, B], [A * .34, B * .22], [A * .66, B * .22], [A * .78, B]]); g.save(); inked(g, C.cream, 2.4); g.clip(); g.fillStyle = '#D9628F'; for (let i = 0; i < 4; i++) g.fillRect(0, B * (.32 + i * .18), A, B * .07); g.restore(); g.beginPath(); g.rect(A * .3, B * .1, A * .4, B * .12); inked(g, C.win, 2); P(g, [[A * .24, B * .1], [A / 2, 0], [A * .76, B * .1]]); inked(g, '#D9628F', 2); }), 7.7, -3.0, {delay: .22});
+    const palm = () => card(1.4, 2.4, (g, A, B) => { g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.moveTo(A * .5, B); g.quadraticCurveTo(A * .62, B * .55, A * .48, B * .2); g.stroke(); g.strokeStyle = '#A27A62'; g.lineWidth = 8; g.stroke(); for (let i = 0; i < 6; i++) { const a = -Math.PI + i * Math.PI / 5; g.beginPath(); g.moveTo(A * .48, B * .2); g.quadraticCurveTo(A * .48 + Math.cos(a) * A * .3, B * .2 + Math.sin(a) * B * .18 - 12, A * .48 + Math.cos(a) * A * .48, B * .2 + Math.abs(Math.sin(a)) * 8 + 12); g.strokeStyle = INK; g.lineWidth = 13; g.stroke(); g.strokeStyle = '#6E9F84'; g.lineWidth = 9; g.stroke(); } });
+    pop(palm(), -1.3, -.8, {delay: .45}); pop(palm(), 7.4, -.6, {delay: .5});
+    S.updates.push(t => { ship.inner.rotation.z = Math.sin(t * .9) * .035; ship.hinge.position.y = ship.y0 + Math.max(0, Math.sin(t * 1.1)) * .02; });
+  },
+  dreams(S) {
+    pop(card(3.6, 3.9, (g, A, B) => {
+      g.beginPath(); g.rect(A * .12, B * .5, A * .76, B * .5); inked(g, '#E2DDF0', 2.4);
+      g.fillStyle = C.win; for (let i = 0; i < 4; i++) { g.beginPath(); g.rect(A * (.2 + i * .17), B * .62, A * .08, B * .13); g.fill(); }
+      g.beginPath(); g.moveTo(A * .44, B); g.lineTo(A * .44, B * .84); g.arc(A / 2, B * .84, A * .06, Math.PI, 0); g.lineTo(A * .56, B); inked(g, '#5E4C7E', 2);
+      g.beginPath(); g.arc(A / 2, B * .5, A * .34, Math.PI, 0); g.closePath(); inked(g, '#E8C070', 2.6);
+      g.strokeStyle = '#B98C35'; g.lineWidth = 3; for (let i = 1; i < 6; i++) { g.beginPath(); g.ellipse(A / 2, B * .5, A * .34 * i / 6, A * .34, 0, Math.PI, 0); g.stroke(); }
+      g.save(); g.translate(A * .62, B * .3); g.rotate(-.7); g.beginPath(); g.rect(-.12 * U, -1.5 * U, .24 * U, 1.6 * U); inked(g, '#7E6AA8', 2.4); g.beginPath(); g.rect(-.16 * U, -1.6 * U, .32 * U, .18 * U); inked(g, C.gold, 2); g.restore();
+    }), -4.3, -3.0, {delay: .08});
+    pop(card(2.6, 4.6, (g, A, B) => {
+      let x = A * .12, y = B; g.strokeStyle = INK; g.lineWidth = 3;
+      for (let i = 0; i < 12; i++) { const nx = x + (i % 6 < 3 ? 1 : -1) * A * .12, ny = y - B * .07; P(g, [[x, y], [nx, y], [nx, ny], [x, ny]]); inked(g, i % 2 ? '#E2DDF0' : '#D0C8EA', 1.8); x = nx; y = ny; }
+      star4(g, x, y - 30, 34, '#FFE7A6'); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+    }), 3.4, -2.8, {delay: .14});
+    pop(card(1.6, 2.3, (g, A, B) => { g.beginPath(); g.rect(A * .44, B * .6, A * .12, B * .4); inked(g, '#B98C35', 2); g.beginPath(); g.ellipse(A / 2, B * .98, A * .3, 8, 0, 0, Math.PI * 2); inked(g, '#B98C35', 2); for (const [rx, ry, rot] of [[.42, .42, 0], [.42, .14, .4], [.14, .42, 0], [.42, .2, -.5]]) { g.beginPath(); g.ellipse(A / 2, B * .34, A * rx, A * ry, rot, 0, Math.PI * 2); g.strokeStyle = INK; g.lineWidth = 7; g.stroke(); g.strokeStyle = '#E8C070'; g.lineWidth = 4; g.stroke(); } star4(g, A / 2, B * .34, 14, '#FFF4D6'); }), 6.9, -1.6, {delay: .35});
+    pop(tree(1.2, 1.8, '#8C91C4'), -1.3, -.8, {delay: .45});
+    const sky = pop(null, -1.0, -3.6, {delay: .25});
+    const st = [[-6.0, 3.9], [-3.4, 4.4], [-.6, 4.1], [1.6, 4.6], [5.6, 4.2], [7.6, 3.6]].map(([x, y], i) => { const m = cardMesh(hangStar(i % 2 ? '#FFE7A6' : '#F4F1FF'), 'center'); m.position.set(x, y, .1); sky.inner.add(m); return {m, ph: i}; });
+    S.updates.push(t => st.forEach(s => { s.m.rotation.z = Math.sin(t * .6 + s.ph) * .25; }));
+  },
+  acceptance(S) {
+    pop(card(4.8, 3.9, (g, A, B) => {
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.rect(A * (.08 + i * .03), B * (.92 - i * .04), A * (.84 - i * .06), B * .04); inked(g, '#E9E3DA', 1.8); }
+      for (let i = 0; i < 7; i++) { const x = A * (.18 + i * .107); g.beginPath(); g.rect(x - 7, B * .48, 14, B * .36); inked(g, '#F4EEE8', 1.8); }
+      g.beginPath(); g.rect(A * .12, B * .42, A * .76, B * .07); inked(g, '#E2DCD2', 2);
+      g.save(); g.beginPath(); g.arc(A / 2, B * .42, A * .32, Math.PI, 0); g.closePath(); g.clip();
+      RAINBOW.forEach((c, i) => { g.beginPath(); g.moveTo(A / 2, B * .42); g.arc(A / 2, B * .42, A * .34, Math.PI + i * Math.PI / 6, Math.PI + (i + 1) * Math.PI / 6); g.closePath(); g.fillStyle = c + 'CC'; g.fill(); });
+      g.restore(); g.beginPath(); g.arc(A / 2, B * .42, A * .32, Math.PI, 0); g.closePath(); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(A / 2, B * .42); g.lineTo(A / 2 + Math.cos(Math.PI + i * Math.PI / 6) * A * .32, B * .42 + Math.sin(Math.PI + i * Math.PI / 6) * A * .32); g.stroke(); }
+      g.beginPath(); g.rect(A * .47, B * .02, A * .06, B * .1); inked(g, C.gold, 2);
+    }), 3.8, -3.0, {delay: .1});
+    pop(card(5.6, 3.6, (g, A, B) => {
+      const onion = (x, w, h) => { g.beginPath(); g.rect(x - w / 2, B - h, w, h); inked(g, '#EFE4D6', 2); g.beginPath(); g.moveTo(x - w * .6, B - h); g.bezierCurveTo(x - w * .9, B - h - w * .6, x - w * .1, B - h - w * .9, x, B - h - w * 1.3); g.bezierCurveTo(x + w * .1, B - h - w * .9, x + w * .9, B - h - w * .6, x + w * .6, B - h); g.closePath(); inked(g, '#8FC9BD', 2); };
+      const pagoda = (x, w, n) => { for (let i = 0; i < n; i++) { const y = B - i * .55 * U, ww = w * (1 - i * .16); g.beginPath(); g.rect(x - ww * .35, y - .4 * U, ww * .7, .4 * U); inked(g, '#F2D9C8', 1.8); g.beginPath(); g.moveTo(x - ww * .65, y - .38 * U); g.quadraticCurveTo(x, y - .7 * U, x + ww * .65, y - .38 * U); g.closePath(); inked(g, '#D9628F', 1.8); } };
+      const clock = (x, w, h) => { g.beginPath(); g.rect(x - w / 2, B - h, w, h); inked(g, '#E3DCEB', 2); P(g, [[x - w * .6, B - h], [x, B - h - w], [x + w * .6, B - h]]); inked(g, '#9C8CC8', 2); circ(g, x, B - h + w * .5, w * .28); inked(g, '#FFF8E7', 1.6); };
+      onion(A * .15, .55 * U, 1.6 * U); pagoda(A * .38, 1.1 * U, 4); clock(A * .6, .6 * U, 2.3 * U); onion(A * .8, .45 * U, 1.3 * U);
+      g.beginPath(); g.moveTo(A * .88, B); g.lineTo(A * .88, B - .9 * U); g.arc(A * .94, B - .9 * U, .06 * A, Math.PI, 0); g.lineTo(A, B); inked(g, '#F2E6C8', 2);
+    }), -4.5, -3.1, {delay: .08});
+    const bunting = () => card(7.6, 2.3, (g, A, B) => { g.strokeStyle = INK; g.lineWidth = 4; for (const x of [.02, .98]) { g.beginPath(); g.moveTo(A * x, B); g.lineTo(A * x, 0); g.stroke(); } g.lineWidth = 2; g.beginPath(); g.moveTo(A * .02, 8); g.quadraticCurveTo(A / 2, B * .5, A * .98, 8); g.stroke(); for (let i = 1; i < 22; i++) { const t = i / 22, x = A * (.02 + .96 * t), y = 8 + 4 * t * (1 - t) * (B * .5 - 8) * 1.0; P(g, [[x - 12, y], [x + 12, y], [x, y + 30]]); inked(g, RAINBOW[i % 6], 1.6); } });
+    pop(bunting(), -4.5, -1.7, {delay: .3}); pop(bunting(), 4.5, -1.7, {delay: .32});
+    pop(tree(1.3, 1.9, '#96C6BC'), -1.2, -.7, {delay: .45}); pop(tree(1.2, 1.8, '#86B7AE'), 7.4, -1.0, {delay: .5});
+  },
+};
+
+/* =====================================================================
+   SPREADS — built when opened, disposed when left
+   ===================================================================== */
+const xYear = d3.scaleLinear([1936, 2028], [-8.4, 8.4]);
+const AXIS_Z = 3.45;
+const headSize = r => .78 + (r - 5.4) / 3.1 * .78;   // same rating domain as the 2D symbolSize
+const popCurve = (s, start, len) => { const t = Math.min(1, Math.max(0, (s - start) / len)); const c1 = 1.9, c3 = c1 + 1; return t === 0 ? 0 : 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const spreads = new Map();
+let S = null;   // the spread being built
+function pop(c, x, z, {delay = 0, tilt = -.1, data = false} = {}) {
+  const side = x < 0 ? -1 : 1, a = side < 0 ? S.anchorL : S.anchorR;
+  const hinge = new THREE.Group(); hinge.position.set(x, a.y + .003 + S.pieces.length * .0011, z);
+  const innerG = new THREE.Group(); hinge.add(innerG);
+  if (c) innerG.add(cardMesh(c));
+  a.parent.add(hinge); S.roots.push(hinge);
+  const p = {hinge, inner: innerG, side, delay, tilt, dir: z < -.5 ? 1 : -1, data, y0: hinge.position.y}; S.pieces.push(p); return p;
+}
+/** Even slots in release order across both pages (skipping the gutter), alternating two rows. */
+function layoutGarden(list) {
+  const n = list.length, L = 16.2, half = 8.1, sp = L / n;
+  list.forEach((f, i) => { const t = (i + .5) * sp; f._x = t < half ? -8.55 + t : .45 + (t - half); f._row = i % 2; });
+  return {sp, size: n > 13 ? .21 : .24, wrapW: Math.min(2.4, sp * 2 - .2)};
+}
+const ROWS = [{z: 1.25, stalk: 2.1}, {z: 2.35, stalk: 1.3}];
+function spreadPage(id, list, G, x0) {
+  const isl = ISLAND[id], th = TH[id];
+  return mkP(PW * PPU, PH * PPU, (g, w, h) => {
+    paper(g, w, h);
+    const X = x => (x - x0) * PPU, Z = z => (z + PH / 2) * PPU;
+    const mg = g.createLinearGradient(0, Z(-6), 0, Z(.6)); mg.addColorStop(0, 'rgba(255,255,255,0)'); mg.addColorStop(.4, isl.land + '88'); mg.addColorStop(1, isl.mid + '44');
+    g.fillStyle = mg; g.fillRect(0, Z(-6), w, Z(.6) - Z(-6));
+    for (let i = 0; i < 90; i++) { const x = rnd() * w, y = Z(-4.6) + rnd() * (Z(.3) - Z(-4.6)); g.strokeStyle = 'rgba(111,140,90,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y - 10); g.moveTo(x, y); g.lineTo(x + 3, y - 12); g.stroke(); }
+    if (id === 'childhood' && x0 >= 0) { g.strokeStyle = 'rgba(111,75,51,.55)'; g.lineWidth = 3; for (const dz of [-.12, .12]) { g.beginPath(); g.moveTo(X(.9), Z(.15 + dz)); g.lineTo(X(8.6), Z(.15 + dz)); g.stroke(); } g.lineWidth = 5; for (let x = 1; x < 8.6; x += .3) { g.beginPath(); g.moveTo(X(x), Z(-.04)); g.lineTo(X(x), Z(.34)); g.stroke(); } }
+    g.textAlign = 'left'; g.fillStyle = isl.ink; g.font = `${.19 * PPU}px ${FELLSC}`;
+    if (x0 < 0) g.fillText('THE  FILMS  OF  THIS  ISLAND  ·  IN  RELEASE  ORDER', X(-8.6), Z(.98));
+    else { g.textAlign = 'right'; g.fillText(`${list.length}  OF  95  FILMS  CALL  THIS  ISLAND  HOME`, X(8.6), Z(.98)); }
+    // timeline axis (data)
+    g.strokeStyle = '#6F4B33'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(x0 < 0 ? -8.6 : .3), Z(AXIS_Z)); g.lineTo(X(x0 < 0 ? -.3 : 8.6), Z(AXIS_Z)); g.stroke();
+    g.fillStyle = 'rgba(111,75,51,.75)'; g.font = `${.17 * PPU}px ${FELLSC}`; g.textAlign = 'center';
+    for (let y = 1940; y <= 2020; y += 10) { const x = xYear(y); if ((x < 0) !== (x0 < 0) || Math.abs(x) < .35) continue; g.fillRect(X(x) - 1.5, Z(AXIS_Z) - 10, 3, 20); g.fillText(String(y), X(x), Z(AXIS_Z) - 16); }
+    // threads from each bloom to its true release year (drawn on both pages; the canvas clips)
+    for (const f of list) {
+      const zr = ROWS[f._row].z, xy = xYear(f.yearFrac);
+      g.strokeStyle = 'rgba(111,75,51,.5)'; g.lineWidth = 2.2; g.setLineDash([3, 7]);
+      g.beginPath(); g.moveTo(X(f._x), Z(zr + .12)); g.lineTo(X(xy), Z(AXIS_Z)); g.stroke(); g.setLineDash([]);
+      g.save(); g.translate(X(xy), Z(AXIS_Z)); g.rotate(Math.PI / 4); g.fillStyle = GEM(f.primary); g.fillRect(-8, -8, 16, 16); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(-8, -8, 16, 16); g.restore();
+    }
+    // labels under the axis, aligned with each bloom
+    for (const f of list) {
+      if ((f._x < 0) !== (x0 < 0)) continue;
+      const zr = ROWS[f._row].z;
+      g.fillStyle = 'rgba(70,40,30,.35)'; g.fillRect(X(f._x) - 22, Z(zr) - 3, 44, 6);
+      g.font = `italic 600 ${G.size * PPU}px ${SERIF}`;
+      const lines = wrap(g, f.title, G.wrapW * PPU).slice(0, 3), lw = Math.max(...lines.map(l => g.measureText(l).width)) / PPU;
+      let cx = f._x; cx = x0 < 0 ? Math.min(Math.max(cx, -8.8 + lw / 2), -.2 - lw / 2) : Math.min(Math.max(cx, .2 + lw / 2), 8.8 - lw / 2);
+      const lz = f._row ? 4.72 : 3.92;
+      g.fillStyle = '#2A1E3F'; g.textAlign = 'center';
+      lines.forEach((ln, j) => g.fillText(ln, X(cx), Z(lz) + j * G.size * PPU * 1.05));
+      g.fillStyle = '#8A5A08'; g.font = `${.17 * PPU}px ${FELLSC}`;
+      g.fillText(`#${f.num}  ·  ${f.year}  ·  ${f.rating.toFixed(1)}`, X(cx), Z(lz) + lines.length * G.size * PPU * 1.05 + 2);
+    }
+    g.fillStyle = 'rgba(111,75,51,.6)'; g.font = `italic ${.18 * PPU}px ${FELL}`; g.textAlign = x0 < 0 ? 'left' : 'right';
+    g.fillText(x0 < 0 ? `${isl.num} · ${isl.name}` : isl.epithet, x0 < 0 ? X(-8.6) : X(8.6), Z(5.88));
+    const gg = g.createLinearGradient(x0 < 0 ? w : 0, 0, x0 < 0 ? w - 170 : 170, 0); gg.addColorStop(0, 'rgba(80,50,35,.32)'); gg.addColorStop(1, 'rgba(80,50,35,0)');
+    g.fillStyle = gg; g.fillRect(x0 < 0 ? w - 170 : 0, 0, 170, h);
+  });
+}
+function buildSpread(k) {
+  if (spreads.has(k)) return spreads.get(k);
+  const id = ISLANDS[k - 1].id, list = byIsland.get(id).slice().sort((a, b) => a.yearFrac - b.yearFrac || d3.ascending(a.title, b.title));
+  rnd = mulberry32(1000 + k * 77);
+  const sp = {k, id, list, pieces: [], heads: [], roots: [], updates: [], track: []};
+  const prevTrack = TRACK; TRACK = sp.track; S = sp;
+  sp.anchorL = {parent: leaves[k].left, y: leafYL(k) + .0015};
+  sp.anchorR = k < NL ? {parent: leaves[k + 1].pivot, y: .0015} : {parent: book, y: BLOCK_TOP};
+  const G = layoutGarden(list);
+  const lp = pageMesh(spreadPage(id, list, G, -PW), -PW); lp.position.y = sp.anchorL.y + .0006; lp.userData.turn = -1; sp.anchorL.parent.add(lp);
+  const rp = pageMesh(spreadPage(id, list, G, 0), 0); rp.position.y = sp.anchorR.y + .0006; rp.userData.turn = 1; sp.anchorR.parent.add(rp);
+  sp.roots.push(lp, rp); sp.pages = [lp, rp];
+  // layered backdrop: sky → far hills → forest, then the island's landmarks, frame and hedge
+  const clouds = [];
+  for (const [side, x] of [['L', -4.45], ['R', 4.45]]) {
+    const skyP = pop(skySheet(id, side), x, -5.6, {delay: 0, tilt: -.04});
+    for (const [cx, cy, w] of side === 'L' ? [[-2.2, 3.1, 1.7], [1.3, 2.55, 1.3]] : [[-2.6, 2.7, 1.4], [2.6, 3.2, 1.8]]) { const m = cardMesh(cloud(w), 'center'); m.position.set(cx, cy, .22); skyP.inner.add(m); clouds.push({m, x0: cx, ph: rnd() * 6}); }
+    pop(farSheet(id, side), x, -5.05, {delay: .06, tilt: -.04});
+    pop(forestSheet(id, side), x, -4.45, {delay: .12, tilt: -.04});
+  }
+  sp.updates.push(t => clouds.forEach(c => { c.m.position.x = c.x0 + Math.sin(t * .25 + c.ph) * .25; }));
+  SCENES[id](sp);
+  pop(frameTree(id, false), -8.0, -.2, {delay: .62, tilt: -.06});
+  pop(frameTree(id, true), 8.0, -.25, {delay: .62, tilt: -.06});
+  pop(hedge(id), -4.45, .78, {delay: .7, tilt: -.05});
+  pop(hedge(id), 4.45, .78, {delay: .7, tilt: -.05});
+  // the data: one paper bloom per film
+  list.forEach((f, i) => {
+    const row = ROWS[f._row], d = headSize(f.rating);
+    const stalk = card(.5, row.stalk, (g, A, B) => {
+      g.strokeStyle = '#3F6B4A'; g.lineWidth = 10; g.beginPath(); g.moveTo(A / 2, B); g.quadraticCurveTo(A / 2 + .08 * U, B / 2, A / 2, 0); g.stroke();
+      g.strokeStyle = '#7DBF8E'; g.lineWidth = 6; g.stroke();
+      for (const [y, s] of [[.62, 1], [.4, -1]]) { g.beginPath(); g.moveTo(A / 2, B * y); g.quadraticCurveTo(A / 2 + s * .22 * U, B * y - .2 * U, A / 2 + s * .24 * U, B * y - .02 * U); g.quadraticCurveTo(A / 2 + s * .1 * U, B * y + .04 * U, A / 2, B * y); inked(g, '#8FCB98', 2); }
+    }, {pad: 4, plain: true});
+    const p = pop(stalk, f._x, row.z, {tilt: -.06, data: true});
+    p.start = .6 + i * Math.min(.028, .3 / list.length);
+    const head = cardMesh(card(d, d, (g, A) => bloom(g, A / 2, A / 2, A / 2 * .97, glyphOf(f)), {pad: 6, plain: true}), 'center');
+    head.position.set(0, row.stalk, .03); head.rotation.x = -.42; p.inner.add(head);
+    head.userData.front.userData.film = f; Object.assign(head.userData, {film: f, phase: i * 1.7, stalkMat: p.inner.children[0].userData.front.material, s: 1});
+    sp.heads.push(head);
+  });
+  TRACK = prevTrack; S = null; rnd = mulberry32(1940);
+  spreads.set(k, sp); applyFilter();
+  return sp;
+}
+function disposeSpread(k) {
+  const sp = spreads.get(k); if (!sp) return;
+  for (const r of sp.roots) r.parent?.remove(r);
+  for (const o of sp.track) o.dispose?.();
+  spreads.delete(k);
+}
+const openness = k => leaves[k].theta / Math.PI - (k < NL ? leaves[k + 1].theta / Math.PI : 0);
+
+/* =====================================================================
+   NAVIGATION, CAMERA FIT
+   ===================================================================== */
+let page = 0, target = 0, turning = null, flight = null;
+const spreadOf = p => p >= 2 ? p - 1 : 0;
+const DIR = new THREE.Vector3(0, .64, .77).normalize();
+// Silhouette points of the book in each state (closed / flat open / popped-up spread)
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const SIL = [
+  [V(0, 0, -6.4), V(9.4, 0, -6.4), V(0, .5, 6.4), V(9.4, .5, 6.4), V(0, 0, 6.4), V(9.4, 0, 6.4)],
+  [V(-9.3, 0, -6.3), V(9.3, 0, -6.3), V(-9.3, .3, 6.3), V(9.3, .3, 6.3), V(-9.3, 0, 6.3), V(9.3, 0, 6.3)],
+  [V(-9.3, 0, 6.3), V(9.3, 0, 6.3), V(-9.3, 0, -6.3), V(9.3, 0, -6.3), V(-8.7, 5.0, -5.6), V(8.7, 5.0, -5.6), V(-9.0, 4.6, -.3), V(9.0, 4.6, -.3)],
+];
+function insets() {
+  const wide = innerWidth > 1180;
+  return {l: wide ? 350 : 16, r: 16, t: innerWidth > 820 ? (wide ? 24 : 118) : 120, b: (document.querySelector('.dock')?.offsetHeight ?? 110) + 26};
+}
+/** Find the camera distance and target that fit the box inside the free part of the viewport. */
+function fitPose(pts) {
+  const cam = new THREE.PerspectiveCamera(camera.fov, innerWidth / innerHeight, .1, 500), ins = insets();
+  const rect = {l: ins.l, r: innerWidth - ins.r, t: ins.t, b: innerHeight - ins.b};
+  const tall = pts.some(p => p.y > 1);
+  if (innerWidth > 1180) rect.t = tall ? 92 : 120;
+  const corners = pts;
+  const t = new THREE.Vector3(); pts.forEach(p => t.add(p)); t.divideScalar(pts.length); t.y = Math.min(t.y, 1);
+  const bounds = d => { cam.position.copy(t).addScaledVector(DIR, d); cam.lookAt(t); cam.updateMatrixWorld(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const c of corners) { const v = c.clone().project(cam), px = (v.x + 1) / 2 * innerWidth, py = (1 - v.y) / 2 * innerHeight; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); } return {x0, x1, y0, y1}; };
+  let d = 30;
+  for (let it = 0; it < 5; it++) {
+    let lo = 5, hi = 90; for (let j = 0; j < 28; j++) { const mid = (lo + hi) / 2, b = bounds(mid); if (b.x1 - b.x0 <= rect.r - rect.l && b.y1 - b.y0 <= rect.b - rect.t) hi = mid; else lo = mid; } d = hi;
+    const b = bounds(d), wpp = 2 * d * Math.tan(cam.fov * Math.PI / 360) / innerHeight;
+    t.x += ((b.x0 + b.x1) / 2 - (rect.l + rect.r) / 2) * wpp;
+    t.z += ((b.y0 + b.y1) / 2 - (rect.t + rect.b) / 2) * wpp * 1.25;
+  }
+  return {t, p: t.clone().addScaledVector(DIR, d)};
+}
+const poseFor = p => fitPose(SIL[Math.min(p, 2)]);
+function flyTo(pose, dur = 1.7) { flight = {p0: camera.position.clone(), t0: controls.target.clone(), p1: pose.p.clone(), t1: pose.t.clone(), t: 0, dur}; }
+function go(p) {
+  p = Math.max(0, Math.min(NL + 1, p)); if (p === target) return;
+  target = p; if (p >= 2) buildSpread(spreadOf(p));
+  flyTo(poseFor(p), Math.abs(p - page) > 1 ? 2.2 : 1.8); renderUI();
+}
+function focusFilm(f) { const p = 2 + ISLANDS.findIndex(i => i.id === f.primary); state.pending = f; if (p === page && p === target && !turning) { select(f); state.pending = null; } else go(p); }
+
+/* =====================================================================
+   UI: caption, pager, studio filter, search, timeline scrubber
+   ===================================================================== */
+const studioN = {disney: films.filter(f => studioOf(f) === 'disney').length, pixar: films.filter(f => studioOf(f) === 'pixar').length};
+$('#studio').innerHTML = `<button data-v="all" class="on">All (95)</button><button data-v="disney">Disney (${studioN.disney})</button><button data-v="pixar">Pixar (${studioN.pixar})</button>`;
+$('#studio').querySelectorAll('button').forEach(b => b.onclick = () => { state.studio = b.dataset.v; $('#studio').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); applyFilter(); });
+$('#pager').innerHTML = `<button class="arrow" id="prev" aria-label="Previous page">‹</button><button data-p="0">Cover</button><button data-p="1">Contents</button>${ISLANDS.map((isl, i) => `<button data-p="${i + 2}" title="${isl.name}"><i style="background:${GEM(isl.id)}"></i>${isl.num}<span class="nm"></span></button>`).join('')}<button class="arrow" id="next" aria-label="Next page">›</button>`;
+$('#prev').onclick = () => go(target - 1); $('#next').onclick = () => go(target + 1);
+$('#pager').querySelectorAll('[data-p]').forEach(b => b.onclick = () => go(+b.dataset.p));
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') go(target + 1); if (e.key === 'ArrowLeft') go(target - 1); if (e.key === 'Escape') clearSel(); });
+
+function renderUI() {
+  const p = target, cap = $('#caption');
+  if (p === 0) cap.innerHTML = `<div class="eb">A pop-up storybook</div><h2>Eight islands of growing up</h2><p class="ep">Ninety-five Disney &amp; Pixar films</p><p>Open the cover to unfold the islands. Each spread raises one paper flower or star for every film whose primary island it is.</p><p class="pv">Click the book or use ← → to turn pages. Search, filter or pick a year below to find any film.</p>`;
+  else if (p === 1) cap.innerHTML = `<div class="eb">Before you begin</div><h2>How to read this book</h2><p class="ep">The guide is printed inside the cover</p><ul><li><b>Petal flower</b>: Walt Disney Animation. <b>Crystal star</b>: Pixar.</li><li><b>Colour</b>: the island. <b>Size</b>: IMDb rating.</li><li><b>Small diagonal petals</b>: the other islands a film belongs to.</li><li>Blooms stand in <b>release order</b>; a dotted thread ties each to its year.</li><li>Paper scenery is decoration, not data.</li></ul><p class="pv">Tap an island on the contents page to open it.</p>`;
+  else {
+    const isl = ISLANDS[p - 2], list = byIsland.get(isl.id).slice().sort((a, b) => a.yearFrac - b.yearFrac), dn = list.filter(f => studioOf(f) === 'disney').length;
+    cap.innerHTML = `<div class="eb">Spread ${isl.num} of VIII</div><h2>${isl.name}</h2><p class="ep">${isl.epithet}</p>
+      <div class="stat"><div><b>${list.length}</b><span>of 95</span></div><div><b>${dn}</b><span>Disney</span></div><div><b>${list.length - dn}</b><span>Pixar</span></div><div><b>${d3.mean(list, f => f.rating).toFixed(1)}</b><span>mean IMDb</span></div></div>
+      <p>${BLURB[isl.id]}</p>
+      <div class="films">${list.map(f => `<button data-id="${f.id}" class="${match(f) ? '' : 'dim'}">${f.title} <span>${f.year}</span></button>`).join('')}</div>
+      <p class="pv">Island coding is Claude-assisted and awaits human review. Scenery is decoration.</p>`;
+    cap.querySelectorAll('.films button').forEach(b => b.onclick = () => focusFilm(films.find(f => f.id === b.dataset.id)));
+  }
+  $('#pager').querySelectorAll('[data-p]').forEach(b => { const on = +b.dataset.p === p; b.classList.toggle('on', on); const nm = b.querySelector('.nm'); if (nm) nm.textContent = on ? ` · ${SHORT[ISLANDS[+b.dataset.p - 2].id]}` : ''; });
+  $('#prev').disabled = p === 0; $('#next').disabled = p === NL + 1;
+  $('#pager .on')?.scrollIntoView({block: 'nearest', inline: 'center'});
+}
+
+// search: titles and years
+$('#film-list').innerHTML = films.slice().sort((a, b) => a.num - b.num).map(f => `<option value="${f.title} (${f.year})"></option>`).join('');
+function runSearch(q) {
+  q = q.trim(); if (!q) return;
+  const exact = films.find(f => `${f.title} (${f.year})`.toLowerCase() === q.toLowerCase() || f.title.toLowerCase() === q.toLowerCase());
+  let f = exact, note = '';
+  if (!f && /^\d{4}$/.test(q)) { const ys = films.filter(x => x.year === +q).sort((a, b) => a.num - b.num); if (ys.length) { setYears(+q, +q); f = ys[0]; note = `${ys.length} film${ys.length > 1 ? 's' : ''} from ${q}`; } else note = `No film from ${q}`; }
+  if (!f) f = films.find(x => x.title.toLowerCase().includes(q.toLowerCase()));
+  if (f) { if (!match(f)) { state.studio = 'all'; $('#studio').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'all')); if (f.year < state.y0 || f.year > state.y1) setYears(1937, 2026); } focusFilm(f); }
+  else note = note || `No film matches “${q}”`;
+  applyFilter(note);
+}
+$('#search').addEventListener('change', e => runSearch(e.target.value));
+$('#search').addEventListener('focus', e => e.target.select());
+$('#search').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(e.target.value); });
+
+// timeline scrubber: every film is a dot in its release year, coloured by island
+const tl = d3.select('#tl'), TLW = () => $('#tl').clientWidth || 520, TLH = 46;
+let tx, brush;
+function drawTimeline() {
+  const W = TLW(); tl.selectAll('*').remove(); tl.attr('viewBox', `0 0 ${W} ${TLH}`);
+  tx = d3.scaleLinear([1935, 2028], [8, W - 8]);
+  const stack = d3.rollup(films, v => v.sort((a, b) => a.num - b.num), f => f.year), dots = [];
+  for (const [y, v] of stack) v.forEach((f, i) => dots.push({f, x: tx(y), y: TLH - 18 - i * 5.4}));
+  tl.append('g').attr('class', 'tl-axis').attr('transform', `translate(0,${TLH - 14})`).call(d3.axisBottom(tx).tickValues([1940, 1960, 1980, 2000, 2020]).tickFormat(d3.format('d')).tickSize(3));
+  tl.append('g').attr('class', 'dots').selectAll('circle').data(dots).join('circle').attr('cx', d => d.x).attr('cy', d => d.y).attr('r', 2.4).attr('fill', d => GEM(d.f.primary));
+  tl.append('circle').attr('class', 'sel').attr('r', 4.5).attr('fill', 'none').attr('stroke', '#FFF8E7').attr('stroke-width', 1.5).attr('opacity', 0);
+  brush = d3.brushX().extent([[4, 2], [W - 4, TLH - 14]]).on('brush end', e => {
+    if (!e.sourceEvent) return;
+    if (!e.selection) setYears(1937, 2026, false); else { const [a, b] = e.selection.map(tx.invert); setYears(Math.ceil(a), Math.floor(b), false); }
+  });
+  tl.append('g').attr('class', 'brush').call(brush);
+  syncBrush(); tl.select('.dots').raise(); tl.select('.dots').attr('pointer-events', 'none');
+}
+function syncBrush() { if (!brush) return; const full = state.y0 <= 1937 && state.y1 >= 2026; tl.select('.brush').call(brush.move, full ? null : [tx(state.y0 - .5), tx(state.y1 + .5)]); }
+function setYears(a, b, moveBrush = true) { if (b < a) [a, b] = [b, a]; state.y0 = Math.max(1937, a); state.y1 = Math.min(2026, b); if (moveBrush) syncBrush(); applyFilter(); }
+$('#tl-reset').onclick = () => setYears(1937, 2026);
+
+function applyFilter(note = '') {
+  const n = films.filter(match).length;
+  $('#yr').textContent = state.y0 === state.y1 ? String(state.y0) : `${state.y0} – ${state.y1}`;
+  tl.selectAll('.dots circle').attr('opacity', d => match(d.f) ? 1 : .18);
+  const sp = spreads.get(spreadOf(target)), here = sp ? sp.list.filter(match).length : null;
+  const c = $('#count'); c.classList.toggle('warn', !!note && note.startsWith('No'));
+  c.innerHTML = note ? note : `Showing <b>${n}</b> of 95 films${here != null ? ` · <b>${here}</b> on this spread` : ''}`;
+  for (const s of spreads.values()) for (const h of s.heads) { const on = match(h.userData.film); h.userData.on = on; const col = on ? '#FFFFFF' : '#7E7888'; h.userData.front.material.color.set(col); h.userData.stalkMat.color.set(col); }
+  if (target >= 2) $('#caption').querySelectorAll('.films button').forEach(b => b.classList.toggle('dim', !match(films.find(f => f.id === b.dataset.id))));
+}
+
+/* ---------- hover, click, details ---------- */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(-9, -9), mpx = {x: 0, y: 0};
+canvas.addEventListener('pointermove', e => { mpx.x = e.clientX; mpx.y = e.clientY; mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+canvas.addEventListener('pointerleave', () => mouse.set(-9, -9));
+function pickables() {
+  const out = [coverFront, endMesh, contentsMesh], sp = spreads.get(spreadOf(page));
+  if (sp && page >= 2 && !turning) out.push(...sp.heads.map(h => h.userData.front), ...sp.pages);
+  return out;
+}
+function pick() { ray.setFromCamera(mouse, camera); return ray.intersectObjects(pickables(), false)[0] ?? null; }
+let downAt = null;
+canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  const hit = pick(), o = hit?.object; if (!o) return;
+  if (o.userData.film) { select(o.userData.film); return; }
+  if (state.selected) { clearSel(); return; }
+  if (o.userData.contents) { const row = Math.floor(((1 - hit.uv.y) * PH * PPU - ROW0) / ROWH); if (row >= 0 && row < 8) { go(row + 2); return; } }
+  if (o.userData.turn) go(target + o.userData.turn);
+});
+const tip = $('#tip');
+function showTip(f) {
+  const p = posters[f.id], isl = ISLAND[f.primary];
+  tip.innerHTML = `${p ? `<img src="${p.src}" alt="" referrerpolicy="no-referrer">` : ''}<div><div class="ti" style="color:${isl.ink}">#${f.num} / 95 · ${isl.num} · ${SHORT[f.primary]}</div><div class="tt">${f.title}</div><div class="tm">${f.year} · ${f.studio === 'Pixar' ? 'Pixar' : 'Walt Disney Animation'}</div><div class="tr"><span>IMDb</span> ${f.rating.toFixed(1)}</div>${f.secondary.length ? `<div class="ta">also sails to ${f.secondary.map(s => ISLAND[s].name).join(', ')}</div>` : ''}${match(f) ? '' : '<div class="ta"><i>Outside the current filter</i></div>'}</div>`;
+  tip.classList.add('on');
+  let x = mpx.x + 18, y = mpx.y + 18; const r = tip.getBoundingClientRect(); if (x + r.width > innerWidth - 10) x = mpx.x - r.width - 18; if (y + r.height > innerHeight - 10) y = innerHeight - r.height - 10;
+  tip.style.transform = `translate(${x}px,${y}px)`;
+}
+function select(f) {
+  state.selected = f; const ks = kindred(f, films), p = posters[f.id], isl = ISLAND[f.primary];
+  const ev = [...f.themes.map(t => ({label: t.theme, ...t})), ...f.life_stages.map(t => ({label: `Life stage · ${t.life_stage}`, ...t}))];
+  $('#fb').innerHTML = `<div class="fh"><div class="no">#${f.num} / 95 · in release order</div>${p ? `<figure style="margin:0"><img src="${p.src}" alt="Poster for ${f.title}" referrerpolicy="no-referrer"><figcaption>Poster © ${p.credit ?? 'Disney'} · via <a href="${p.source}" target="_blank" rel="noreferrer">Wikipedia</a></figcaption></figure>` : ''}
+    <div class="eb" style="color:${isl.ink}">${isl.num} · ${isl.name}</div><h2 id="f-title">${f.title}</h2><p class="mt">${f.year} · ${f.studio === 'Pixar' ? 'Pixar Animation Studios' : 'Walt Disney Animation Studios'}</p>
+    <p class="rt"><b>${f.rating.toFixed(1)}</b>IMDb rating<small>${f.ratingSource}</small></p></div>
+    <section><h3>Why this island</h3><p class="ra">${f.rationale}</p><p class="pv">${f.basis} · ${f.islandReview.replaceAll('_', ' ')}</p></section>
+    ${f.secondary.length ? `<section><h3>Also sails to</h3><ul class="chips">${f.secondary.map(s => `<li style="--g:${GEM(s)}">${ISLAND[s].num} · ${ISLAND[s].name}</li>`).join('')}</ul></section>` : ''}
+    ${ev.length ? `<section><h3>Source-checked evidence</h3>${ev.map(t => `<article><b>${t.label}</b><p>${t.evidence}</p><a href="${t.source_url}" target="_blank" rel="noreferrer">source ↗</a></article>`).join('')}</section>` : ''}
+    ${f.relationships.length ? `<section><h3>Characters</h3>${f.relationships.map(r => `<p style="margin:3px 0"><b>${r.source_character}</b> &amp; <b>${r.target_character}</b> — ${r.relationship}</p>`).join('')}</section>` : ''}
+    <section><h3>Kindred journeys <span>${ks.length} films share ≥ 2 islands</span></h3>${ks.length ? `<ul class="kin">${ks.slice(0, 12).map(d => `<li><button data-id="${d.film.id}"><i style="background:${GEM(d.film.primary)}"></i>${d.film.title} <span>${d.film.year}</span></button></li>`).join('')}</ul><p class="pv">Click one to turn to its island.</p>` : '<p class="pv">No other film shares two or more of its islands.</p>'}</section>`;
+  $('#folio').classList.add('open'); $('#fb').scrollTop = 0;
+  $('#fb').querySelectorAll('.kin button').forEach(b => b.onclick = () => focusFilm(films.find(x => x.id === b.dataset.id)));
+  const sel = tl.select('.sel'); sel.attr('opacity', 1).attr('cx', tx(f.year)).attr('cy', tl.selectAll('.dots circle').filter(d => d.f === f).attr('cy'));
+}
+function clearSel() { state.selected = null; $('#folio').classList.remove('open'); tl.select('.sel').attr('opacity', 0); }
+$('#fx').onclick = clearSel;
+
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); drawTimeline(); flyTo(poseFor(target), .4); });
+
+/* =====================================================================
+   LOOP
+   ===================================================================== */
+const clock = new THREE.Clock(); let time = 0, frames = 0, fpsT = 0;
+window.__perf = {fps: 0, calls: 0};
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function setLeaf(l, th) { l.theta = th; l.pivot.rotation.z = th; l.pivot.position.y = l.yR + (l.yL - l.yR) * (th / Math.PI) + Math.sin(th) * .25; }
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05); time += dt;
+  if (!turning && target !== page) { const fwd = target > page, far = Math.abs(target - page) > 1; turning = {leaf: leaves[fwd ? page : page - 1], from: fwd ? 0 : Math.PI, to: fwd ? Math.PI : 0, t: 0, step: fwd ? 1 : -1, dur: far ? .5 : 1.3}; }
+  if (turning) {
+    turning.t = Math.min(1, turning.t + dt / turning.dur); setLeaf(turning.leaf, turning.from + (turning.to - turning.from) * (turning.dur < 1 ? turning.t : ease(turning.t)));
+    if (turning.t >= 1) { page += turning.step; turning = null; if (page === target) { for (const k of [...spreads.keys()]) if (k !== spreadOf(page)) disposeSpread(k); applyFilter(); } }
+  }
+  if (!turning && page === target && state.pending) { const f = state.pending; state.pending = null; select(f); }
+  spine.visible = cover.theta < .6;
+  if (flight) { flight.t += dt / flight.dur; const k = ease(Math.min(1, flight.t)); camera.position.lerpVectors(flight.p0, flight.p1, k); controls.target.lerpVectors(flight.t0, flight.t1, k); if (flight.t >= 1) flight = null; }
+  controls.update();
+  let glow = 0;
+  for (const sp of spreads.values()) {
+    const s = openness(sp.k); glow = Math.max(glow, s);
+    for (const p of sp.pieces) {
+      p.hinge.visible = s > .03;
+      const lift = popCurve(s, p.start ?? (p.side > 0 ? .42 + p.delay * .3 : .56 + p.delay * .25), .3);
+      p.inner.rotation.x = p.dir * Math.PI / 2 * (1 - lift) + p.tilt * Math.min(1, lift);
+    }
+    if (s > .03) for (const u of sp.updates) u(time);
+  }
+  inner.intensity = 14 * Math.max(0, glow);
+  // hover + selection emphasis on the open spread
+  let hit = null; if (!flight && !turning) { const o = pick()?.object; hit = o?.userData.film ?? null; canvas.style.cursor = hit || o?.userData.turn || o?.userData.contents ? 'pointer' : ''; }
+  for (const sp of spreads.values()) for (const h of sp.heads) {
+    const f = h.userData.film, on = f === hit || f === state.selected, base = h.userData.on === false ? .62 : 1;
+    const k = h.scale.x + ((on ? 1.22 : base) - h.scale.x) * .2; h.scale.setScalar(k);
+    h.rotation.z = Math.sin(time * 1.1 + h.userData.phase) * .05;
+    h.userData.front.material.emissive.set(f === state.selected ? '#5A3A20' : f === hit ? '#3A2030' : '#000');
+  }
+  if (hit) showTip(hit); else tip.classList.remove('on');
+  renderer.render(scene, camera);
+  frames++; fpsT += dt; if (fpsT > 1) { window.__perf = {fps: Math.round(frames / fpsT), calls: renderer.info.render.calls, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries}; frames = 0; fpsT = 0; }
+  requestAnimationFrame(loop);
+}
+window.__dbg = {camera, controls, go, focusFilm, state, spreads, leaves, THREE, films, get page() { return page; }, get target() { return target; }};
+
+drawTimeline(); applyFilter(); renderUI();
+const start = fitPose(SIL[0]); camera.position.copy(start.p).add(new THREE.Vector3(0, 6, 6)); controls.target.copy(start.t); flyTo(start, 2.4);
+{ const h = location.hash.slice(1), k = ISLANDS.findIndex(i => i.id === h); if (h === 'contents') go(1); else if (k >= 0) go(k + 2); else { const f = films.find(x => x.id === h); if (f) focusFilm(f); } }
+$('#loader').classList.add('done');
+loop();
+</script>
+</body>
+</html>
