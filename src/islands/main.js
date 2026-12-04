@@ -335,7 +335,7 @@ function init(atlas) {
     const ev = [...f.themes.map(t => ({label: t.theme, ...t})), ...f.life_stages.map(t => ({label: `Life stage · ${t.life_stage}`, ...t}))];
     $('#folio-body').innerHTML = `
       <div class="folio-head" style="--gem:${gemSolid(f.primary)}">
-        ${p ? `<figure><img src="${p.src}" alt="Poster for ${f.title}" referrerpolicy="no-referrer"><figcaption>${p.credit ? `Poster © ${p.credit}` : ''} · via <a href="${p.source}" target="_blank" rel="noreferrer">Wikipedia</a></figcaption></figure>` : ''}
+        ${p ? `<figure><img src="${p.src}" alt="Poster for ${f.title}" referrerpolicy="no-referrer"><figcaption>${p.credit ? `Poster © ${p.credit}` : ''} · via <a href="${p.source}" target="_blank" rel="noreferrer">${p.version === 'official_catalogue_poster' ? (p.source.includes('pixar.com') ? 'Pixar' : 'Disney Animation') : 'Wikipedia'}</a></figcaption></figure>` : ''}
         <div class="eyebrow">${isl.num} · ${isl.name}</div>
         <h2 id="folio-title">${f.title}</h2>
         <p class="folio-meta">${f.year} · ${f.studio === 'Pixar' ? 'Pixar Animation Studios' : 'Walt Disney Animation Studios'}</p>
