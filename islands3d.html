@@ -1208,7 +1208,7 @@ function clearSel() { if (!state.selected) return; state.selected = null; kin = 
 function openFolio(f, ks) {
   const p = posters[f.id], isl = ISLAND[f.primary], g = shade(GEM(f.primary), .75);
   const ev = [...f.themes.map(t => ({label: t.theme, ...t})), ...f.life_stages.map(t => ({label: `Life stage · ${t.life_stage}`, ...t}))];
-  $('#fb').innerHTML = `<div class="fh">${p ? `<figure style="margin:0"><img src="${p.src}" alt="Poster for ${f.title}" referrerpolicy="no-referrer"><figcaption>Poster © ${p.credit ?? 'Disney'} · via <a href="${p.source}" target="_blank" rel="noreferrer">Wikipedia</a></figcaption></figure>` : ''}
+  $('#fb').innerHTML = `<div class="fh">${p ? `<figure style="margin:0"><img src="${p.src}" alt="Poster for ${f.title}" referrerpolicy="no-referrer"><figcaption>Poster © ${p.credit ?? 'Disney'} · via <a href="${p.source}" target="_blank" rel="noreferrer">${p.version === 'official_catalogue_poster' ? (p.source.includes('pixar.com') ? 'Pixar' : 'Disney Animation') : 'Wikipedia'}</a></figcaption></figure>` : ''}
     <div class="eb" style="color:${g}">${isl.num} · ${isl.name}</div><h2 id="f-title">${f.title}</h2><p class="mt">${f.year} · ${f.studio === 'Pixar' ? 'Pixar Animation Studios' : 'Walt Disney Animation Studios'}</p>
     <p class="rt"><b>${f.rating?.toFixed(1) ?? '—'}</b>IMDb rating<small>${f.ratingSource}</small></p>
     ${state.birth != null ? `<div class="mem">${f.year >= state.birth ? `You were <b>${f.year - state.birth}</b> when it premiered.` : `It premiered ${state.birth - f.year} years before you were born.`}</div>` : ''}</div>

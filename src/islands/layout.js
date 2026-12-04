@@ -9,7 +9,7 @@ import * as d3 from 'd3';
 export const ISLANDS = [
   {id:'family',     num:'I',    name:'Family & Belonging',        epithet:'Village of Lit Windows',  land:'#F3C892', mid:'#E7A469', high:'#D98A55', ink:'#6E3B1F', gem:'#F08A3C', motifs:['cottage','tree','cottage','lantern']},
   {id:'identity',   num:'II',   name:'Identity & Self-Discovery', epithet:'Forest of Mirrors',       land:'#CDBDF0', mid:'#AD98E3', high:'#9179D4', ink:'#3E2F72', gem:'#8D6CE6', motifs:['tallTree','tallTree','crystal','tallTree']},
-  {id:'childhood',  num:'III',  name:'Childhood & Growing Up',    epithet:'Carousel Fields',         land:'#F8E9B4', mid:'#F5D0D6', high:'#EEB7C4', ink:'#6F4B33', gem:'#F287B2', motifs:['carousel','balloon','tower','tree']},
+  {id:'childhood',  num:'III',  name:'Childhood & Maturing',    epithet:'Carousel Fields',         land:'#F8E9B4', mid:'#F5D0D6', high:'#EEB7C4', ink:'#6F4B33', gem:'#F287B2', motifs:['carousel','balloon','tower','tree']},
   {id:'love',       num:'IV',   name:'Love & Loss',               epithet:'Lake of Remembered Light',land:'#EAB1C4', mid:'#D88AA5', high:'#C06D8C', ink:'#561A36', gem:'#C2335F', motifs:['rose','lantern','rose','tree']},
   {id:'friendship', num:'V',    name:'Friendship & Connection',   epithet:'Harbour of Bridges',      land:'#B2E6CF', mid:'#86D6C2', high:'#69C2B0', ink:'#1F5249', gem:'#22B39C', motifs:['cottage','tree','bridge','tree']},
   {id:'courage',    num:'VI',   name:'Courage & Adventure',       epithet:'Peaks of the Unknown',    land:'#8FCFA3', mid:'#69B887', high:'#4E9E73', ink:'#173F2E', gem:'#2F7FD6', motifs:['mountain','palm','mountain','tree']},
@@ -45,19 +45,22 @@ function makeNoise(seed, base = 1 / 95, octaves = 5) {
 }
 
 /** Join atlas.json films with the eight-island annotation rows. */
-export function prepareFilms(atlas, islandRows) {
+export function prepareFilms(atlas, islandRows, imdbRows = []) {
   const byId = new Map(islandRows.map(r => [r.film_id, r]));
+  const imdbById = new Map(imdbRows.filter(r => r.film_id).map(r => [r.film_id, r]));   // IMDb title pages checked by the human reviewer
   return atlas.films.map(f => {
     const row = byId.get(f.id);
     if (!row) throw new Error(`Missing island coding for ${f.id}`);
     const verified = f.rating?.averageRating, supp = f.supplementary_rating?.candidate_averageRating;
-    const rating = Number.isFinite(verified) ? verified : Number.isFinite(supp) ? supp : null;
+    const imdb = imdbById.get(f.id), checked = imdb && imdb.imdb_rating !== '' ? +imdb.imdb_rating : NaN;
+    const rating = Number.isFinite(checked) ? checked : Number.isFinite(verified) ? verified : Number.isFinite(supp) ? supp : null;
     const md = f.release_date ? d3.timeParse('%Y-%m-%d')(f.release_date) : null;
     const yearFrac = md ? f.year + d3.timeDay.count(d3.timeYear(md), md) / 365 : f.year + 0.5;
     const secondary = row.secondary_islands ? row.secondary_islands.split(';').filter(Boolean) : [];
     return {
       ...f, rating, yearFrac,
-      ratingSource: Number.isFinite(verified) ? 'pixarfilms package · IMDb snapshot' : 'Class JMP table · IMDb ÷ 10 (scale unconfirmed)',
+      ratingSource: Number.isFinite(checked) ? `IMDb title page · checked by reviewer ${imdb.observed_at}${imdb.imdb_votes ? ` · ${imdb.imdb_votes} votes` : ''}` : Number.isFinite(verified) ? 'pixarfilms package · IMDb snapshot' : 'Class JMP table · IMDb ÷ 10 (scale unconfirmed)',
+      imdbSummary: imdb?.imdb_summary || '', imdbYear: imdb?.imdb_year ? +imdb.imdb_year : null,
       primary: row.primary_island, secondary, islands: [row.primary_island, ...secondary],
       rationale: row.rationale, basis: row.basis, islandReview: row.review_status,
       themeNames: [...new Set(f.themes.map(t => t.theme))],
