@@ -2745,13 +2745,13 @@ const SCENES = {
     pop(card(.95, .5, (g, A, B) => { g.fillStyle = '#3A3A44'; for (const x of [.14, .82]) g.fillRect(A * x, B * .45, 5, B * .55); for (const y of [.12, .3, .5]) { g.beginPath(); g.roundRect(A * .06, B * y, A * .88, B * .12, 3); inked(g, '#C8935A', 1.2); } }), -5.15, -.5, {delay: .53});
     pop(card(.32, .62, (g, A, B) => { g.fillStyle = '#2F3A4A'; g.fillRect(A * .44, B * .6, A * .12, B * .4); g.beginPath(); g.moveTo(A * .14, B * .62); g.lineTo(A * .14, B * .24); g.quadraticCurveTo(A * .5, B * .02, A * .86, B * .24); g.lineTo(A * .86, B * .62); g.closePath(); inked(g, '#3F6FB0', 1.4); g.fillStyle = '#2B2623'; g.fillRect(A * .28, B * .3, A * .44, B * .05); }), -2.65, -.5, {delay: .54});
     // the chapter poster (supplied by the author) on a city billboard: twin steel posts, a teal frame and a ring of chasing marquee bulbs
-    const BW = 1.9, BH = 3.7, bb = pop(card(BW, BH, (g, A, B) => {
+    const BW = 1.4, BH = 2.5, bb = pop(card(BW, BH, (g, A, B) => {
       for (const x of [.3, .7]) { g.beginPath(); g.rect(A * x - 4, B * .5, 8, B * .5); inked(g, '#7E8A96', 1.4); }
       g.beginPath(); g.rect(A * .22, B * .985, A * .56, B * .015); inked(g, '#5E6A76', 1.2);
       g.beginPath(); g.roundRect(A * .02, B * .03, A * .96, B * .52, 10); inked(g, '#2F7F92', 2.6); g.beginPath(); g.roundRect(A * .07, B * .055, A * .86, B * .47, 4); g.fillStyle = '#16323C'; g.fill();
       g.beginPath(); g.roundRect(A * .3, B * .555, A * .4, B * .04, 4); inked(g, '#F6C445', 1.4);
-    }), 3.15, -1.5, {delay: .5});   // beside the traffic light
-    { const pw = 1.5, ph = pw * 722 / 638, ptex = new THREE.TextureLoader().load('images/zootopia-poster.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; t.needsUpdate = true; });
+    }), 3.0, -1.5, {delay: .5});   // beside the traffic light
+    { const pw = 1.1, ph = pw * 722 / 638, ptex = new THREE.TextureLoader().load('images/zootopia-poster.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; t.needsUpdate = true; });
       const pg = new THREE.PlaneGeometry(pw, ph), pm = new THREE.MeshStandardMaterial({map: ptex, roughness: .9, color: '#FFFFFF'}); TRACK.push(ptex, pg, pm);
       const pic = new THREE.Mesh(pg, pm); pic.position.set(0, BH * (1 - .29), .03); pic.castShadow = true; bb.inner.add(pic);
       pic.userData.film = films.find(x => x.id === 'disney-zootopia'); if (pic.userData.film) S.extraPicks.push(pic); }
