@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><link rel="icon" type="image/svg+xml" href="./favicon.svg"/>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
@@ -2744,6 +2744,19 @@ const SCENES = {
     pop(card(1.0, 1.35, (g, A, B) => { P(g, [[A * .04, B * .2], [A * .5, B * .04], [A * .96, B * .2]]); inked(g, '#3F8A6A', 1.6); g.beginPath(); g.rect(A * .1, B * .2, A * .8, B * .8); inked(g, '#5FAA88', 1.6); g.beginPath(); g.rect(A * .16, B * .26, A * .68, B * .3); inked(g, '#FBF2E0', 1.2); const MC = ['#E8566A', '#F6C445', '#5D8FD6', '#7CC46A', '#B98AE0', '#F08A2E']; for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) { g.fillStyle = MC[(i + r * 2) % 6]; g.fillRect(A * (.2 + i * .12), B * (.29 + r * .13), A * .09, B * .1); } g.beginPath(); g.rect(A * .14, B * .62, A * .72, B * .14); inked(g, '#E8DCC8', 1.2); g.strokeStyle = '#8A8070'; g.lineWidth = 1; for (let y = .65; y < .76; y += .03) { g.beginPath(); g.moveTo(A * .17, B * y); g.lineTo(A * .83, B * y); g.stroke(); } circ(g, A * .5, B * .13, A * .07); inked(g, '#FBF7EE', 1); g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.moveTo(A * .5, B * .09); g.lineTo(A * .5, B * .13); g.lineTo(A * .53, B * .14); g.stroke(); }), -6.05, -.55, {delay: .52});
     pop(card(.95, .5, (g, A, B) => { g.fillStyle = '#3A3A44'; for (const x of [.14, .82]) g.fillRect(A * x, B * .45, 5, B * .55); for (const y of [.12, .3, .5]) { g.beginPath(); g.roundRect(A * .06, B * y, A * .88, B * .12, 3); inked(g, '#C8935A', 1.2); } }), -5.15, -.5, {delay: .53});
     pop(card(.32, .62, (g, A, B) => { g.fillStyle = '#2F3A4A'; g.fillRect(A * .44, B * .6, A * .12, B * .4); g.beginPath(); g.moveTo(A * .14, B * .62); g.lineTo(A * .14, B * .24); g.quadraticCurveTo(A * .5, B * .02, A * .86, B * .24); g.lineTo(A * .86, B * .62); g.closePath(); inked(g, '#3F6FB0', 1.4); g.fillStyle = '#2B2623'; g.fillRect(A * .28, B * .3, A * .44, B * .05); }), -2.65, -.5, {delay: .54});
+    // the chapter poster (supplied by the author) on a city billboard: twin steel posts, a teal frame and a ring of chasing marquee bulbs
+    const BW = 1.9, BH = 3.7, bb = pop(card(BW, BH, (g, A, B) => {
+      for (const x of [.3, .7]) { g.beginPath(); g.rect(A * x - 4, B * .5, 8, B * .5); inked(g, '#7E8A96', 1.4); }
+      g.beginPath(); g.rect(A * .22, B * .985, A * .56, B * .015); inked(g, '#5E6A76', 1.2);
+      g.beginPath(); g.roundRect(A * .02, B * .03, A * .96, B * .52, 10); inked(g, '#2F7F92', 2.6); g.beginPath(); g.roundRect(A * .07, B * .055, A * .86, B * .47, 4); g.fillStyle = '#16323C'; g.fill();
+      g.beginPath(); g.roundRect(A * .3, B * .555, A * .4, B * .04, 4); inked(g, '#F6C445', 1.4);
+    }), -5.05, -2.3, {delay: .5});
+    { const pw = 1.5, ph = pw * 722 / 638, ptex = new THREE.TextureLoader().load('images/zootopia-poster.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; t.needsUpdate = true; });
+      const pg = new THREE.PlaneGeometry(pw, ph), pm = new THREE.MeshStandardMaterial({map: ptex, roughness: .9, color: '#FFFFFF'}); TRACK.push(ptex, pg, pm);
+      const pic = new THREE.Mesh(pg, pm); pic.position.set(0, BH * (1 - .29), .03); pic.castShadow = true; bb.inner.add(pic);
+      pic.userData.film = films.find(x => x.id === 'disney-zootopia'); if (pic.userData.film) S.extraPicks.push(pic); }
+    const bulbs = d3.range(26).map(i => { const u = i / 26, per = 2 * (.96 + .52 * BH / BW), d = u * per; let fx, fy; if (d < .96) { fx = .02 + d; fy = .03; } else if (d < .96 + .52 * BH / BW) { fx = .98; fy = .03 + (d - .96) * BW / BH; } else if (d < 1.92 + .52 * BH / BW) { fx = .98 - (d - .96 - .52 * BH / BW); fy = .55; } else { fx = .02; fy = .55 - (d - 1.92 - .52 * BH / BW) * BW / BH; }
+      const s = sprite(glowTex, i % 2 ? '#FFE6A0' : '#FFFFFF', .16); s.position.set((fx - .5) * BW, BH * (1 - fy), .05); bb.inner.add(s); return s; });
     const sparkle = d3.range(20).map(() => { const s = sprite(glowTex, '#FFFFFF', .12); s.scale.set(.4, .04, 1); s.position.set(R(-8, 8), BLOCK_TOP + .02, R(-5.5, -3)); book.add(s); S.roots.push(s); return {s, ph: R(0, 6.3)}; });
     S.updates.push(t => {
       const on = Math.max(0, Math.min(1, (openness(k) - .6) / .3));
@@ -2762,6 +2775,7 @@ const SCENES = {
       bus.position.set(busX(t), BLOCK_TOP + .01, -2.05); bus.material.opacity = on * Math.min(1, ((t % 30) < .6 ? (t % 30) / .6 : (t % 30) > 29.4 ? (30 - t % 30) / .6 : 1));
       { const c = t % 7, sp = c < 2.2; for (const q of spray) { const u = (c / 2.2 + q.ph * .3) % 1; q.s.position.set(1.42 - u * .55, BLOCK_TOP + .62 + Math.sin(u * Math.PI) * .7, -.62); q.s.material.opacity = sp ? on * (1 - u) * .9 : 0; } }
       lamps.forEach(s => { s.material.opacity = on * .7; });
+      bulbs.forEach((s, i) => { s.material.opacity = on * (.35 + .65 * Math.max(0, Math.sin(t * 5 - i * .7))); });
       wheel.material.rotation = -t * .12; wheel.material.opacity = on; ferrisCabs.forEach(q => { const a = q.a - t * .12; q.s.position.set(Math.cos(a) * FW_R * .92, FW_HUB + Math.sin(a) * FW_R * .92, .05); q.s.material.opacity = on; });
       for (const sp of sprinklers) { const c = (t + sp.ph) % 6, act = c < 3.2, sw = Math.sin(t * 1.3 + sp.ph); for (const q of sp.drops) { const u = (t * .9 + q.ph) % 1, dir = sw * .5 + q.side * .25; q.s.position.set(sp.x + dir * u * .9, BLOCK_TOP + .14 + Math.sin(u * Math.PI) * .45, sp.z + u * .08); q.s.material.opacity = act ? on * (1 - u) * .85 : 0; } }
       for (const kt of kites) { const kx = kt.x + Math.sin(t * .5 + kt.ph) * .3, ky = kt.y + Math.sin(t * .8 + kt.ph) * .14; kt.s.position.set(kx, ky, kt.z); kt.s.material.rotation = Math.sin(t * .9 + kt.ph) * .22; kt.s.material.opacity = on; kt.tail.forEach((b, j) => { b.position.set(kx + Math.sin(t * 2.2 + kt.ph - j * .7) * .07 * (j + 1) * .6, ky - .3 - j * .14, kt.z + .01); b.material.opacity = on; }); const pa = kt.ln.geometry.attributes.position; pa.setXYZ(0, kx, ky - .22, kt.z); pa.setXYZ(1, kt.gx, BLOCK_TOP + 2.4, kt.gz); pa.needsUpdate = true; kt.ln.material.opacity = on * .55; }
