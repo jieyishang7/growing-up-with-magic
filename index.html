@@ -630,6 +630,36 @@ coverFront.position.set(CW / 2, .0405, 0); coverFront.receiveShadow = true; cove
 const coverBoard = new THREE.Mesh(new THREE.BoxGeometry(CW, .08, CH), clothMat); coverBoard.position.set(CW / 2, 0, 0); coverBoard.castShadow = true;
 const coverBlock = new THREE.Mesh(new THREE.BoxGeometry(PW - .03, TB, PH), [edgeMatR, edgeMatR, edgeMat, edgeMat, edgeMat, edgeMat]); coverBlock.position.set(.015 + PW / 2, -(.04 + TB / 2), 0); coverBlock.castShadow = true;
 cover.pivot.add(coverFront, coverBoard, coverBlock);
+
+/* ---------- Back cover: the back board and the right text block turn over as one leaf, closing the book with the back up ---------- */
+function backArt(g, w, h, mode) {   // same foil modes as the front cover
+  const gold = mode === 'mr' ? 'rgb(0,70,255)' : mode === 'mask' ? '#FFFFFF' : (() => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#F8DF98'); gr.addColorStop(.4, '#C9973E'); gr.addColorStop(.62, '#F2D17E'); gr.addColorStop(1, '#B8862E'); return gr; })();
+  g.strokeStyle = gold; g.fillStyle = gold; g.lineJoin = 'round'; g.lineCap = 'round';
+  g.lineWidth = 6; g.strokeRect(70, 70, w - 140, h - 140); g.lineWidth = 2.5; g.strokeRect(96, 96, w - 192, h - 192);
+  for (const [cx, cy, sx, sy] of [[96, 96, 1, 1], [w - 96, 96, -1, 1], [96, h - 96, 1, -1], [w - 96, h - 96, -1, -1]]) { g.save(); g.translate(cx, cy); g.scale(sx, sy); g.lineWidth = 3.5; g.beginPath(); g.moveTo(0, 150); g.bezierCurveTo(10, 70, 70, 10, 150, 0); g.stroke(); g.beginPath(); g.moveTo(26, 96); g.bezierCurveTo(30, 52, 52, 30, 96, 26); g.stroke(); for (const [lx, ly, rot] of [[30, 120, -.3], [120, 30, -1.3]]) { g.save(); g.translate(lx, ly); g.rotate(rot); g.beginPath(); g.ellipse(0, 0, 14, 5, 0, 0, Math.PI * 2); g.fill(); g.restore(); } g.restore(); }
+  if (mode === 'color') { g.shadowColor = 'rgba(5,3,15,.6)'; g.shadowOffsetX = 2; g.shadowOffsetY = 3; g.shadowBlur = 4; }
+  const cx = w / 2; g.textAlign = 'center'; g.save(); g.translate(0, 230);   // centre the block of text on the board
+  // a crescent moon and stars
+  g.beginPath(); g.arc(cx - 10, 330, 46, 0, Math.PI * 2); g.fill(); g.save(); g.fillStyle = mode === 'mr' ? 'rgb(0,235,0)' : mode === 'mask' ? '#000' : COVER_CLOTH; g.shadowColor = 'transparent'; g.beginPath(); g.arc(cx + 10, 316, 42, 0, Math.PI * 2); g.fill(); g.restore();
+  for (const [sx, sy, r] of [[cx + 70, 290, 12], [cx - 80, 270, 8], [cx + 96, 360, 7]]) star4(g, sx, sy, r, gold);
+  g.font = `34px ${FELLSC}`; g.fillText('Sources', cx, 500);
+  g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 170, 530); g.lineTo(cx + 170, 530); g.stroke(); star4(g, cx, 530, 9, gold);
+  g.font = `italic 50px ${SERIF}`; ['IMDb Dataset', 'Disney Animation', 'Pixar Animation Studios', 'Disney Wiki'].forEach((t, i) => g.fillText(t, cx, 630 + i * 92));
+  g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 170, 1060); g.lineTo(cx + 170, 1060); g.stroke(); star4(g, cx, 1060, 9, gold);
+  g.font = `30px ${FELLSC}`; g.fillText('Designed by', cx, 1190);
+  g.font = `500 76px ${SERIF}`; g.fillText('Jay Jieyi Shang', cx, 1290);
+  g.restore(); g.shadowColor = 'transparent';
+}
+const backColor = mkP(CW * CPX, CH * CPX, (g, w, h) => { g.drawImage(leather(COVER_CLOTH), 0, 0, w, h); const v = g.createRadialGradient(w / 2, h * .45, 50, w / 2, h / 2, w * .8); v.addColorStop(0, 'rgba(120,110,200,.18)'); v.addColorStop(1, 'rgba(5,3,20,.4)'); g.fillStyle = v; g.fillRect(0, 0, w, h); backArt(g, w, h, 'color'); });
+const backMR = new THREE.CanvasTexture(mkP(CW * CPX, CH * CPX, (g, w, h) => { g.fillStyle = 'rgb(0,235,0)'; g.fillRect(0, 0, w, h); backArt(g, w, h, 'mr'); }));
+const backNorm = new THREE.CanvasTexture(embossNormal(mkP(CW * CPX, CH * CPX, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); backArt(g, w, h, 'mask'); })));
+// the art faces down while the book is open; once the leaf turns over (a half turn about the spine) it faces up, rotated 180°
+for (const t of [backMR, backNorm]) { t.center.set(.5, .5); t.rotation = Math.PI; }
+const backTex = tex(backColor); backTex.center.set(.5, .5); backTex.rotation = Math.PI;
+const backFront = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({map: backTex, metalnessMap: backMR, roughnessMap: backMR, metalness: 1, roughness: 1, envMapIntensity: 2.4, normalMap: backNorm, normalScale: new THREE.Vector2(.9, .9)}));
+backFront.position.set(CW / 2, -.0008, 0); backFront.userData.turn = -1;
+const back = {pivot: new THREE.Group(), left: null, yR: 0, yL: 2 * (.08 + TB) + NL * .0035 + .008, theta: 0};
+book.add(back.pivot); back.pivot.add(backBoard, block, backFront); leaves.push(back);   // leaves[NL + 1]
 /* ---------- Art Nouveau metal corner pieces ---------- */
 {
   const s = 1.15, sh = new THREE.Shape();
@@ -640,6 +670,7 @@ cover.pivot.add(coverFront, coverBoard, coverBlock);
   for (const [x, z, r] of [[0, CH / 2, 0], [CW, CH / 2, Math.PI / 2], [CW, -CH / 2, Math.PI], [0, -CH / 2, -Math.PI / 2]]) { const m = new THREE.Mesh(geo, metal); m.position.set(x, .041, z); m.rotation.y = r; m.castShadow = true; cover.pivot.add(m); }
 }
 /* ---------- Ribbon bookmark draped out of the pages ---------- */
+let ribbonMesh;
 {
   const curve = new THREE.CatmullRomCurve3([V3(6.3, BLOCK_TOP - .06, 4.6), V3(6.3, BLOCK_TOP - .03, 5.9), V3(6.32, BLOCK_TOP - .12, 6.28), V3(6.36, .32, 6.42), V3(6.42, .03, 6.85), V3(6.5, .012, 7.3), V3(6.58, .01, 7.65)]);
   const N = 80, pos = [], idx = [], wdt = .32;
@@ -647,7 +678,7 @@ cover.pivot.add(coverFront, coverBoard, coverBlock);
   // V-notched tail
   pos[pos.length - 1] -= .0; pos[pos.length - 4] -= .0; const last = N * 2; pos[last * 3 + 2] += .14; pos[(last + 1) * 3 + 2] += .14;
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(idx); rg.computeVertexNormals();
-  const ribbon = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({color: '#8A1F3A', roughness: .45, metalness: .05, side: THREE.DoubleSide})); ribbon.castShadow = true; book.add(ribbon);
+  const ribbon = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({color: '#8A1F3A', roughness: .45, metalness: .05, side: THREE.DoubleSide})); ribbon.castShadow = true; book.add(ribbon); ribbonMesh = ribbon;
 }
 
 const endpaper = mkP(PW * PPU, PH * PPU, (g, w, h) => {
@@ -3098,7 +3129,7 @@ function buildSpread(k) {
   const sp = {k, id, list, pieces: [], heads: [], roots: [], updates: [], track: [], scenery: [], extraPicks: []};
   const prevTrack = TRACK; TRACK = sp.track; S = sp;
   sp.anchorL = {parent: leaves[k].left, y: leafYL(k) + .0015};
-  sp.anchorR = k < NL ? {parent: leaves[k + 1].pivot, y: .0015} : {parent: book, y: BLOCK_TOP};
+  sp.anchorR = k < NL ? {parent: leaves[k + 1].pivot, y: .0015} : {parent: back.pivot, y: BLOCK_TOP};
   const G = layoutGarden(list);
   const lp = pageMesh(spreadPage(id, list, G, -PW), -PW); lp.position.y = sp.anchorL.y + .0006; lp.userData.turn = -1; sp.anchorL.parent.add(lp);
   const rp = pageMesh(spreadPage(id, list, G, 0), 0); rp.position.y = sp.anchorR.y + .0006; rp.userData.turn = 1; sp.anchorR.parent.add(rp);
@@ -3152,13 +3183,14 @@ function disposeSpread(k) {
   for (const o of sp.track) o.dispose?.();
   spreads.delete(k);
 }
-const openness = k => leaves[k].theta / Math.PI - (k < NL ? leaves[k + 1].theta / Math.PI : 0);
+const openness = k => leaves[k].theta / Math.PI - leaves[k + 1].theta / Math.PI;   // leaves[NL + 1] is the back cover
 
 /* =====================================================================
    NAVIGATION, CAMERA FIT
    ===================================================================== */
 let page = 0, target = 0, turning = null, flight = null;
-const spreadOf = p => p >= 2 ? p - 1 : 0;
+const spreadOf = p => p >= 2 ? Math.min(p - 1, NL) : 0;
+const BACK = NL + 2;   // the back cover
 const DIR = new THREE.Vector3(0, .64, .77).normalize();
 // Silhouette points of the book in each state (closed / flat open / popped-up spread)
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -3169,6 +3201,7 @@ const SIL = [
 ];
 function insets() {
   if (target === 0) return {l: Math.min(160, innerWidth * .1), r: Math.min(160, innerWidth * .1), t: 70, b: 130};
+  if (target === BACK) return {l: innerWidth > 1180 ? 380 : 16, r: 24, t: 40, b: (document.querySelector('.dock')?.offsetHeight ?? 110) + 26};
   const wide = innerWidth > 1180;
   return {l: wide ? 350 : 16, r: 16, t: innerWidth > 820 ? (wide ? 24 : 118) : 120, b: (document.querySelector('.dock')?.offsetHeight ?? 110) + 26};
 }
@@ -3190,10 +3223,11 @@ function fitPose(pts) {
   }
   return {t, p: t.clone().addScaledVector(DIR, d)};
 }
-const poseFor = p => fitPose(SIL[Math.min(p, 2)]);
+const SIL_BACK = SIL[0].map(v => V(-v.x, v.y + .1, v.z));
+const poseFor = p => fitPose(p === BACK ? SIL_BACK : SIL[Math.min(p, 2)]);
 function flyTo(pose, dur = 1.7) { flight = {p0: camera.position.clone(), t0: controls.target.clone(), p1: pose.p.clone(), t1: pose.t.clone(), t: 0, dur}; }
 function go(p) {
-  p = Math.max(0, Math.min(NL + 1, p)); if (p === target) return;
+  p = Math.max(0, Math.min(BACK, p)); if (p === target) return;
   target = p; buildSpread(spreadOf(p));
   flyTo(poseFor(p), Math.abs(p - page) > 1 ? 2.2 : 1.8); renderUI();
 }
@@ -3217,7 +3251,7 @@ function focusFilm(f) { const p = 2 + BOOK.findIndex(i => i.id === f.primary); s
 const studioN = {disney: films.filter(f => studioOf(f) === 'disney').length, pixar: films.filter(f => studioOf(f) === 'pixar').length};
 $('#studio').innerHTML = `<button data-v="all" class="on">All (95)</button><button data-v="disney">Disney (${studioN.disney})</button><button data-v="pixar">Pixar (${studioN.pixar})</button>`;
 $('#studio').querySelectorAll('button').forEach(b => b.onclick = () => { state.studio = b.dataset.v; $('#studio').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); applyFilter(); });
-$('#pager').innerHTML = `<button class="arrow" id="prev" aria-label="Previous page">‹</button><button data-p="0">Cover</button><button data-p="1">Contents</button>${BOOK.map((isl, i) => `<button data-p="${i + 2}" title="${isl.name}"><i style="background:${GEM(isl.id)}"></i>${ROMAN[i]}<span class="nm"></span></button>`).join('')}<button class="arrow" id="next" aria-label="Next page">›</button>`;
+$('#pager').innerHTML = `<button class="arrow" id="prev" aria-label="Previous page">‹</button><button data-p="0">Cover</button><button data-p="1">Contents</button>${BOOK.map((isl, i) => `<button data-p="${i + 2}" title="${isl.name}"><i style="background:${GEM(isl.id)}"></i>${ROMAN[i]}<span class="nm"></span></button>`).join('')}<button data-p="${BACK}">Back</button><button class="arrow" id="next" aria-label="Next page">›</button>`;
 $('#skip').onclick = () => skipIntro();
 $('#prev').onclick = () => go(target - 1); $('#next').onclick = () => go(target + 1);
 $('#pager').querySelectorAll('[data-p]').forEach(b => b.onclick = () => go(+b.dataset.p));
@@ -3233,6 +3267,7 @@ function renderUI() {
   const p = target, cap = $('#caption'); try { styleTlDots(); } catch (e) {}
   document.body.classList.toggle('closed', p === 0); document.body.classList.toggle('intro', p === 0 || !!openSeq);
   if (p === 0) cap.innerHTML = `<div class="eb">A pop-up storybook</div><h2>Eight islands of growing up</h2><p class="ep">Ninety-five Disney &amp; Pixar films</p><p>Open the cover to unfold the islands. Each spread raises one paper flower or star for every film whose primary island it is.</p><p class="pv">Click the book or use ← → to turn pages. Search, filter or pick a year below to find any film.</p>`;
+  else if (p === BACK) cap.innerHTML = `<div class="eb">Back cover</div><h2>Sources</h2><p class="ep">IMDb Dataset · Disney Animation · Pixar Animation Studios · Disney Wiki</p><p>Designed by Jay Jieyi Shang.</p><p class="pv">Tap the cover or press ← to open the book again.</p>`;
   else if (p === 1) cap.innerHTML = `<div class="eb">Contents</div><h2>The Eight Islands</h2><p class="ep">Ninety-five films, one map</p><p>The same map as the 2D atlas: each island's land grows with its films, and islands that share films sit closer, joined by dotted routes.</p><p class="pv">Tap an island to open its spread, or a keepsake for its story.</p>`;
   else {
     const isl = BOOK[p - 2], list = byIsland.get(isl.id).slice().sort((a, b) => a.yearFrac - b.yearFrac), dn = list.filter(f => studioOf(f) === 'disney').length;
@@ -3243,9 +3278,10 @@ function renderUI() {
       <div class="films">${list.map(f => `<button data-id="${f.id}" class="${match(f) ? '' : 'dim'}">${f.title} <span>${f.year}</span></button>`).join('')}</div>`;
     cap.querySelectorAll('.films button').forEach(b => b.onclick = () => focusFilm(films.find(f => f.id === b.dataset.id)));
   }
-  $('#isl-list').style.display = p === 1 ? '' : 'none';   // the island list belongs to the Contents page only
+  $('#isl-list').style.display = p === 1 ? '' : 'none';
+  document.querySelector('.tools').style.display = p === BACK ? 'none' : '';   // no search panel on the back cover   // the island list belongs to the Contents page only
   $('#pager').querySelectorAll('[data-p]').forEach(b => { const on = +b.dataset.p === p; b.classList.toggle('on', on); const nm = b.querySelector('.nm'); if (nm) nm.textContent = on ? ` · ${SHORT[BOOK[+b.dataset.p - 2].id]}` : ''; });
-  $('#prev').disabled = p === 0; $('#next').disabled = p === NL + 1;
+  $('#prev').disabled = p === 0; $('#next').disabled = p === BACK;
   $('#pager .on')?.scrollIntoView({block: 'nearest', inline: 'center'});
 }
 
@@ -3346,7 +3382,8 @@ canvas.addEventListener('pointermove', e => { state.tlHover = null; mpx.x = e.cl
 canvas.addEventListener('pointerleave', () => mouse.set(-9, -9));
 function pickables() {
   const out = [coverFront], sp = spreads.get(spreadOf(page));
-  if (sp && page >= 2 && !turning) out.push(...sp.heads.map(h => h.userData.front), ...sp.extraPicks, ...sp.pages);
+  if (page === BACK && !turning) out.push(backFront);
+  if (sp && page >= 2 && page < BACK && !turning) out.push(...sp.heads.map(h => h.userData.front), ...sp.extraPicks, ...sp.pages);
   if (sp && page === 1 && !turning && !openSeq) out.push(...sp.nodes.filter(n => n.scale.x > .5), ...sp.pages);
   return out;
 }
@@ -3428,7 +3465,8 @@ function loop() {
     if (turning.t >= 1) { for (const e of edgeSparks) { e.sp.visible = false; e.sp.material.opacity = 0; } page += turning.step; turning = null; if (page === target) { for (const k of [...spreads.keys()]) if (k !== spreadOf(page)) disposeSpread(k); applyFilter(); } }
   }
   if (!turning && page === target && state.pending) { const f = state.pending; state.pending = null; select(f); }
-  spine.visible = cover.theta < .6;
+  spine.visible = cover.theta < .6 || back.theta > Math.PI - .6; spine.rotation.y = back.theta > Math.PI / 2 ? Math.PI : 0;
+  ribbonMesh.scale.x = back.theta > Math.PI / 2 ? -1 : 1;   // once the back cover has turned over, the bookmark hangs from the closed book on the left
   // closed-book idle: restrained parallax and a hover glow on the gold foil and page edges
   const closedIdle = page === 0 && target === 0 && !turning;
   const away = mouse.x < -1.5, mx = away ? 0 : Math.max(-1, Math.min(1, mouse.x)), my = away ? 0 : Math.max(-1, Math.min(1, mouse.y));
