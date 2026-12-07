@@ -56,17 +56,6 @@ The earlier data report remains available: [Data Report](DATA_REPORT.md) · [Sou
 | [`islands.html`](islands.html) | [The Eight Islands](https://jieyishang7.github.io/growing-up-with-magic/islands.html), the flat 2D map the book's contents grew from |
 | [`evidence.html`](evidence.html) | [The first prototype](https://jieyishang7.github.io/growing-up-with-magic/evidence.html), an evidence atlas from the data-report stage |
 
-## Run it locally
-
-```sh
-npm install
-npm run dev        # http://127.0.0.1:5173
-npm test
-npm run build      # static site in dist/
-```
-
-Built with [Three.js](https://threejs.org/), [D3](https://d3js.org/) and [Vite](https://vitejs.dev/). Every push to `main` deploys to GitHub Pages through [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
-
 ## Sources
 
 - IMDb Dataset: ratings, votes and plot summaries
@@ -77,6 +66,6 @@ Built with [Three.js](https://threejs.org/), [D3](https://d3js.org/) and [Vite](
 
 ## Credits and rights
 
-Designed by **Jay Jieyi Shang** for the GSAPP Data Visualization course at Columbia University.
+Designed by **Jay Jieyi Shang** for the GSAPP Data Visualization course at Columbia University. Built with [Three.js](https://threejs.org/) and [D3](https://d3js.org/).
 
 This is a non-commercial student project. Film titles, posters and related marks belong to The Walt Disney Company and Pixar Animation Studios. They are used here for commentary and education, and the project is not affiliated with or endorsed by either studio.
