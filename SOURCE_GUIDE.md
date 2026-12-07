@@ -91,7 +91,7 @@ Before analysis, check review counts per film, available fields, missing values,
 
 ## November 12 implementation addendum
 
-Current research question, annotation definitions, source hierarchy and IMDb-only import workflow are documented in [METHODOLOGY.md](METHODOLOGY.md). Current computed coverage and limitations are in [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md) and [analysis/atlas_validation.json](analysis/atlas_validation.json). The earlier prospective source list is preserved as historical research context; it is not the app's acquisition policy. No TMDB review integration or excluded-platform ratings were added.
+Current research question, annotation definitions, source hierarchy and IMDb-only import workflow are documented in [METHODOLOGY.md](METHODOLOGY.md). Current computed coverage and limitations are in [analysis/atlas_validation.json](analysis/atlas_validation.json). The earlier prospective source list is preserved as historical research context; it is not the app's acquisition policy. No TMDB review integration or excluded-platform ratings were added.
 
 ## November 19 user supplied JMP supplement
 
