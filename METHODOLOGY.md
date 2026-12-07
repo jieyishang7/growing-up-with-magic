@@ -43,6 +43,8 @@ The app uses only imdb_score and imdb_counts from the existing pixarfilms snapsh
 
 `analysis/import_imdb.py` supports permitted official title.basics and title.ratings local TSV/gzip files. Candidate matching requires movie type, normalized title and exact year. Candidates are never accepted automatically. Review studio, title and animation identity, then save `data/annotations/imdb_id_map.csv` with film_id, imdb_id, source_url, review_status=human_reviewed. Import ratings with an explicit snapshot date, review unmatched rows, rerun the atlas builder. No downloader, website scraper or review-text collector is included. Official files are not claimed to have been acquired. Check IMDb non-commercial licence before expanded redistribution: https://data.imdb.com/non-commercial-datasets/ . Ratings and votes do not measure nostalgia, emotional depth or age-related response.
 
+**Final storybook:** the finished pop-up storybook does not use these prototype ratings. It uses the IMDb rating, vote count and plot summary of all 95 films, recorded from each film's IMDb title page on 3 December 2026 ([`data/annotations/imdb_user_checked.csv`](data/annotations/imdb_user_checked.csv)); see the [Source Guide](SOURCE_GUIDE.md).
+
 ## Reproduce
 
 `npm ci`, `npm run data`, `npm test`, `npm run build`, `npm run dev`.
@@ -56,14 +58,15 @@ The concept comparison board is a design reference only; its illustrated nodes a
 - Emotion River: one equal-width categorical strand per recorded theme, passing through the positions of films annotated with that theme. X is release year (domain extends two years beyond the visible coded sample); film Y is the mean fixed index of its recorded themes, an arbitrary layout coordinate, not a score. Catmull–Rom interpolation, band boundaries and end extensions are visual guides, not additional observations or inferred themes. Paths connect recorded appearances; they do not trace audiences or continuous theme prevalence.
 - Story Galaxy: film and theme nodes, exactly one edge per recorded positive film-theme assignment. D3 force layout with sorted film IDs, fixed starting coordinates, seeded random source, 260 static iterations; pointer dragging and zoom are supported. Theme hub size is a visual type distinction, not theme frequency. Unknown films do not enter the force layout.
 - Emotional Garden: ten fixed petal positions correspond to the ordered theme vocabulary. Filled petals represent positive annotations; unfilled petals are unknown, not reviewed negatives. Petal length, stem and leaves are constant decorative geometry, not emotional intensity. One film per flower; the center mark links to the shared selection.
-- Life Tapestry: release year X and four discrete story-stage rows. A film can repeat across rows; a dashed vertical join identifies the same film's documented multi-stage membership. Within-row colored links join consecutive annotated films sharing a recorded theme. These links do not represent a character's aging, continuity between films, or viewer development. The shelf is based on missing life-stage coding (87 films in the prototype's full selection).
+- Life Tapestry (built and then removed during the prototype on 12 November 2026; kept here as a record): release year X and four discrete story-stage rows. A film can repeat across rows; a dashed vertical join identifies the same film's documented multi-stage membership. Within-row colored links join consecutive annotated films sharing a recorded theme. These links do not represent a character's aging, continuity between films, or viewer development. The shelf is based on missing life-stage coding (87 films in the prototype's full selection).
 
 The pilot supports exploration only. Empty filtered samples display an explicit no-coded-films message. Never infer population trends from the partially coded sample.
 
 ### Continuous river stage
 
 The main journey slider now spans 0–3: tunnel, disc, landscape, river. From 2 to 3, each existing film mark linearly interpolates from its landscape coordinate to its river coordinate. Uncoded marks interpolate between labelled shelf positions. No IDs are replaced. Theme ribbons fade in as contours fade out. Filtering fades/removes links while preserving the full-sample river coordinates. The original tunnel remains the initial scene; garden flowers are listed below the workspace, and galaxy is not exposed in navigation.
-# User supplied audience supplement November 19 2026
+
+## User-supplied audience supplement (19 November 2026)
 
 The 93 records extracted from `IDS_009.jmp` are displayed only as unverified supplementary IMDb-labelled worksheet entries in individual film notes. Title, year and studio matching establish the intended film, not the correctness or provenance of the score. The worksheet stores values from 54 to 85 without a scale note. A division-by-ten candidate is shown with that assumption adjacent to it; no confirmed `averageRating` is created. No vote count, IMDb ID, observation date or upstream URL is inferred. Import date is recorded separately from observation date.
 
