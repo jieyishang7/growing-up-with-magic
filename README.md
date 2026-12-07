@@ -68,6 +68,6 @@ The earlier data report remains available: [Data Report](DATA_REPORT.md) · [Sou
 
 Designed by **Jay Jieyi Shang** for the GSAPP Data Visualization course at Columbia University. Built with [Three.js](https://threejs.org/) and [D3](https://d3js.org/).
 
-**AI assistance:** I used AI coding assistants (OpenAI Codex and Anthropic Claude) to help me build this project: gathering and checking data, writing and debugging code, and drafting documentation. The concept, the storybook design, the eight life lessons and the reading of each film are my own, and I directed and reviewed the work throughout.
+**AI assistance:** I used an AI coding assistant (Anthropic Claude) to help me build this project: gathering and checking data, writing and debugging code, and drafting documentation. The concept, the storybook design, the eight life lessons and the reading of each film are my own, and I directed and reviewed the work throughout.
 
 This is a non-commercial student project. Film titles, posters and related marks belong to The Walt Disney Company and Pixar Animation Studios. They are used here for commentary and education, and the project is not affiliated with or endorsed by either studio.
