@@ -7,9 +7,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw"
+# The user-supplied JMP extract (added 19 November) is analysed separately by
+# import_jmp_supplement.py, so it is left out of the Pixar table statistics here.
 TABLES = {
     p.stem: list(csv.DictReader(p.open(encoding="utf-8", newline="")))
     for p in sorted(RAW.glob("*.csv"))
+    if p.stem != "user_jmp_imdb"
 }
 MISSING = {"", "NA", "N/A", "null"}
 
