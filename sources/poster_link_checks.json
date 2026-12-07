@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-12",
+  "checked_at": "2026-12-07",
   "method": "HEAD only",
   "results": {
     "disney-aladdin": {
@@ -8,7 +8,7 @@
     },
     "disney-alice-in-wonderland": {
       "status": 200,
-      "content_type": "image/png"
+      "content_type": "image/jpeg"
     },
     "disney-atlantis-the-lost-empire": {
       "status": 200,
@@ -19,106 +19,136 @@
       "content_type": "image/jpeg"
     },
     "disney-beauty-and-the-beast": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-big-hero-6": {
       "status": 200,
       "content_type": "image/jpeg"
     },
     "disney-bolt": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-brother-bear": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-chicken-little": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-cinderella": {
       "status": 200,
       "content_type": "image/jpeg"
     },
     "disney-dinosaur": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-dumbo": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-encanto": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-fantasia": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-fantasia-2000": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-frozen": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-frozen-2": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-fun-and-fancy-free": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-hercules": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-home-on-the-range": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-lady-and-the-tramp": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-lilo-stitch": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-make-mine-music": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-meet-the-robinsons": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-melody-time": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-moana": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-moana-2": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/webp"
     },
     "disney-mulan": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-oliver-company": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-one-hundred-and-one-dalmatians": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-peter-pan": {
       "status": 200,
       "content_type": "image/jpeg"
     },
     "disney-pinocchio": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-pocahontas": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-ralph-breaks-the-internet": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-raya-and-the-last-dragon": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-robin-hood": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-saludos-amigos": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-sleeping-beauty": {
       "status": 200,
@@ -129,172 +159,228 @@
       "content_type": "image/jpeg"
     },
     "disney-strange-world": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-tangled": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-tarzan": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-adventures-of-ichabod-and-mr-toad": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-aristocats": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-black-cauldron": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-emperor-s-new-groove": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-fox-and-the-hound": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-great-mouse-detective": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-hunchback-of-notre-dame": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-jungle-book": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-lion-king": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-little-mermaid": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-many-adventures-of-winnie-the-pooh": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-princess-and-the-frog": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-rescuers": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-rescuers-down-under": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-sword-in-the-stone": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-the-three-caballeros": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-treasure-planet": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-winnie-the-pooh": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-wish": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/webp"
     },
     "disney-wreck-it-ralph": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-zootopia": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "disney-zootopia-2": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/webp"
     },
     "pixar-a-bug-s-life": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-brave": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-cars": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-cars-2": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-cars-3": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-coco": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-elemental": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-elio": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-finding-dory": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-finding-nemo": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-hoppers": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-incredibles-2": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-inside-out": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-inside-out-2": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-lightyear": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-luca": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-monsters-inc": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-monsters-university": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-onward": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-ratatouille": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-soul": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-the-good-dinosaur": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-the-incredibles": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-toy-story": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-toy-story-2": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-toy-story-3": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-toy-story-4": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-toy-story-5": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-turning-red": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-up": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     },
     "pixar-wall-e": {
-      "error": "HTTP Error 429: Too many requests (76af2b0)"
+      "status": 200,
+      "content_type": "image/jpeg"
     }
   }
 }

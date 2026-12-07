@@ -1,5 +1,5 @@
 """Check remote poster reference headers without downloading image bodies."""
-import json,urllib.request
+import datetime,json,urllib.request
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 ROOT=Path(__file__).resolve().parents[1]
@@ -16,5 +16,5 @@ if __name__=='__main__':
   key,record=check(item);result[key]=record
   if '429' in record.get('error',''):break  # Respect rate limits; do not retry or keep probing.
   import time;time.sleep(1)
- (ROOT/'sources/poster_link_checks.json').write_text(json.dumps({'checked_at':'2026-11-12','method':'HEAD only','results':result},indent=2)+'\n')
+ (ROOT/'sources/poster_link_checks.json').write_text(json.dumps({'checked_at':datetime.date.today().isoformat(),'method':'HEAD only','results':result},indent=2)+'\n')
  print(json.dumps({'image_links_ok':sum(v.get('status')==200 and v.get('content_type','').startswith('image/') for v in result.values()),'failures':{k:v for k,v in result.items() if v.get('status')!=200}},indent=2))
