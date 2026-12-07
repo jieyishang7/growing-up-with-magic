@@ -48,13 +48,13 @@ I gathered **95 feature films**, 64 from Walt Disney Animation Studios and 31 fr
 
 The earlier data report remains available: [Data Report](DATA_REPORT.md) · [Source Guide](SOURCE_GUIDE.md) · [Methodology](METHODOLOGY.md).
 
-## Pages in this repository
+## Explore
 
-| Page | What it is |
+| Page | About |
 |---|---|
-| [`index.html`](index.html) | The pop-up storybook (home page) |
-| [`islands.html`](islands.html) | [The Eight Islands](https://jieyishang7.github.io/growing-up-with-magic/islands.html), the flat 2D map the book's contents grew from |
-| [`evidence.html`](evidence.html) | [The first prototype](https://jieyishang7.github.io/growing-up-with-magic/evidence.html), an evidence atlas from the data-report stage |
+| **[The Pop-up Storybook](https://jieyishang7.github.io/growing-up-with-magic/)** | The finished project, and the site's home page |
+| **[The Eight Islands](https://jieyishang7.github.io/growing-up-with-magic/islands.html)** | The flat 2D map that the book's contents grew from |
+| **[Evidence Atlas](https://jieyishang7.github.io/growing-up-with-magic/evidence.html)** | The first prototype, from the data-report stage |
 
 ## Sources
 
