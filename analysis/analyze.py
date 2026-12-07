@@ -146,12 +146,12 @@ From this repository's root, run:
 python3 analysis/analyze.py
 ```
 
-Python 3.9+ standard library only; no installations or network required. This rebuilds this report and `analysis/results.json` from `data/raw/` and `data/disney/`, with the source inventory from `SOURCE_GUIDE.md`. Source files, checksums, missing counts, outlier details, categorical frequencies and temporal summaries are included. `sources/` contains the upstream data dictionary and license. To obtain the identical source again, clone the upstream repository and check out the snapshot commit above, then compare the six Pixar CSV SHA-256 values in the results manifest.
+Python 3.9+ standard library only; no installations or network required. This rebuilds this report and `analysis/results.json` from `data/raw/` and `data/disney/`. Source files, checksums, missing counts, outlier details, categorical frequencies and temporal summaries are included. `sources/` contains the upstream data dictionary and license. To obtain the identical source again, clone the upstream repository and check out the snapshot commit above, then compare the six Pixar CSV SHA-256 values in the results manifest.
 
 **AI assistance:** I used AI coding assistants (OpenAI Codex and Anthropic Claude) to help me build this project: gathering and checking data, writing and debugging code, and drafting documentation. The concept, the storybook design, the eight life lessons and the reading of each film are my own, and I directed and reviewed the work throughout. Statistical results were calculated by executing the included code on the downloaded files.
 '''
 report=report.replace('Disney data is excluded to keep definitions and provenance consistent.', 'The October 30 Disney catalogue addition is documented separately in section 10; the computed Pixar statistics retain their original scope.')
 report+=supplement_report+disney_report
-report+='\n### 12. Updated source inventory and studio classification\n\n'+(ROOT/'SOURCE_GUIDE.md').read_text(encoding='utf-8').replace('# Source guide: Pixar and Disney Animation', '**Pixar and Disney Animation source guide**',1)
+report+='\n### 11. Source inventory\n\nThe full list of sources, how each was used, and which were considered but not used, is kept in the [Source Guide](SOURCE_GUIDE.md).\n'
 (ROOT/'DATA_REPORT.md').write_text(report,encoding='utf-8')
 print(json.dumps({'dimensions':results['dimensions'],'missing':{n:{k:v for k,v in c.items() if v} for n,c in results['missing'].items()},'outliers':results['outliers'],'reconciliation':reconciliation},indent=2))

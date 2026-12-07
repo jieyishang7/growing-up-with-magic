@@ -83,15 +83,6 @@ Each row is a film card appearing in the official catalogue grid. The featured u
 
 **Reproduction:** the main analysis reads the saved CSV offline and regenerates its statistics and report. For a new acquisition, download the official page separately and run `python3 analysis/disney.py --from-html /path/to/films.html`. This refresh changes the snapshot and must be reviewed before replacing saved data.
 
-### 11. Disney family-theme research: conceptual reference
-
-Tanner, L. R., Haddock, S. A., Zimmerman, T. S., & Lund, L. K. (2003). *Images of Couples and Families in Disney Feature-Length Animated Films*. The American Journal of Family Therapy, 31(5), 355–373. [DOI and publisher page](https://doi.org/10.1080/01926180390223987). The journal issue year is 2003; the publisher separately lists an online publication date of March 22, 2012.
-
-**Accessed:** October 30, 2026 (publisher abstract/metadata previously inspected, current direct automated access returned 403). The abstract describes analysis of 26 Disney animated films and identifies patterns concerning the importance of family, simplified family diversity, unequal parental portrayals and romantic relationship conventions. These ideas can inform a future coding rubric for family relationships; they are not a validated crosswalk to the Vox labels.
-
-**Status:** literature reference only. Full text and original row-level coding data have not been acquired. The 26-film count is reported by the abstract, not independently computed here. No film-by-film labels, data dimensions, statistics or replication claims are inferred from it. Check the full methods and film sample through university library access before adapting its framework. The paper's earlier historical scope cannot establish patterns for newer films.
-
-**Rights:** link and cite the paper; no open dataset licence was verified and no PDF, tables or coded dataset is redistributed. Any new annotations created for this project should have their own rubric, evidence, author and date, and be distinguished from the authors' findings.
 '''
     return result,text
 
