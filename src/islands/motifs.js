@@ -21,9 +21,12 @@ export const MOTIFS = `
 `;
 
 // Signature landmarks, one per island (ornament, NOT data). Ground line at y=0, ~80×80 units.
-const star = (x, y, r, fill = '#F4F1FF') => `<path d="M${x},${y - r}L${x + r * .28},${y - r * .28}L${x + r},${y}L${x + r * .28},${y + r * .28}L${x},${y + r}L${x - r * .28},${y + r * .28}L${x - r},${y}L${x - r * .28},${y - r * .28}Z" fill="${fill}" stroke="currentColor" stroke-width=".5"/>`;
-const lantern = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="6" fill="#FFD166" fill-opacity=".16"/><path d="M-2.6,-3.4L2.6,-3.4L1.9,2.6L-1.9,2.6Z" fill="#FFDB8E" stroke="#B8822B" stroke-width=".5"/></g>`;
-const ground = (rx = 40) => `<ellipse cy="1" rx="${rx}" ry="${rx * .16}" fill="currentColor" fill-opacity=".16"/>`;
+const star = (x, y, r, fill = '#F4F1FF') =>
+  `<path d="M${x},${y - r}L${x + r * 0.28},${y - r * 0.28}L${x + r},${y}L${x + r * 0.28},${y + r * 0.28}L${x},${y + r}L${x - r * 0.28},${y + r * 0.28}L${x - r},${y}L${x - r * 0.28},${y - r * 0.28}Z" fill="${fill}" stroke="currentColor" stroke-width=".5"/>`;
+const lantern = (x, y, s = 1) =>
+  `<g transform="translate(${x},${y}) scale(${s})"><circle r="6" fill="#FFD166" fill-opacity=".16"/><path d="M-2.6,-3.4L2.6,-3.4L1.9,2.6L-1.9,2.6Z" fill="#FFDB8E" stroke="#B8822B" stroke-width=".5"/></g>`;
+const ground = (rx = 40) =>
+  `<ellipse cy="1" rx="${rx}" ry="${rx * 0.16}" fill="currentColor" fill-opacity=".16"/>`;
 
 export const LANDMARKS = `
 <g id="L-family">${ground(42)}
@@ -34,7 +37,7 @@ export const LANDMARKS = `
     <circle cx="0" cy="-49" r="20" fill="#E8B96A"/><circle cx="-10" cy="-61" r="12" fill="#EDC57A"/><circle cx="11" cy="-60" r="12" fill="#EDC57A"/>
   </g>
   <path d="M-12,-52a8,8 0 0 1 9,-6M6,-64a6,6 0 0 1 8,-2M-24,-41a6,6 0 0 1 5,-6" stroke="#FFF3D0" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-  ${lantern(-14, -31)}${lantern(15, -30)}${lantern(2, -40)}${lantern(-7, -55, .9)}${lantern(10, -50, .9)}${lantern(-22, -44, .8)}${lantern(22, -45, .8)}
+  ${lantern(-14, -31)}${lantern(15, -30)}${lantern(2, -40)}${lantern(-7, -55, 0.9)}${lantern(10, -50, 0.9)}${lantern(-22, -44, 0.8)}${lantern(22, -45, 0.8)}
 </g>
 <g id="L-identity">${ground(40)}
   <ellipse cy="-5" rx="35" ry="10" fill="#E3E9FF" stroke="currentColor" stroke-width="1"/>
@@ -63,7 +66,7 @@ export const LANDMARKS = `
   <g fill="#C2335F" stroke="currentColor" stroke-width=".5"><circle cx="-38" cy="-12" r="2.6"/><circle cx="-36" cy="-25" r="2.6"/><circle cx="-28" cy="-30" r="2.8"/><circle cx="-20" cy="-25" r="2.6"/><circle cx="-18" cy="-12" r="2.6"/><circle cx="-38" cy="-4" r="2.2"/></g>
   <path d="M-36,-18q2,-2 4,0M-21,-17q2,-2 4,0" stroke="#3F7A4F" stroke-width="1" fill="none"/>
   <use href="#m-rose" transform="translate(34,1) scale(1.1)"/><use href="#m-rose" transform="translate(40,2) scale(.9)"/>
-  ${lantern(0, -22, 1.2)}${lantern(13, -32, 1.1)}${lantern(24, -20, 1)}${lantern(5, -44, .9)}${lantern(-8, -35, .8)}
+  ${lantern(0, -22, 1.2)}${lantern(13, -32, 1.1)}${lantern(24, -20, 1)}${lantern(5, -44, 0.9)}${lantern(-8, -35, 0.8)}
 </g>
 <g id="L-friendship">${ground(42)}
   <path d="M-40,-4Q0,-16 40,-4Q0,6 -40,-4Z" fill="#6FC9C0" stroke="currentColor" stroke-width=".9"/>
