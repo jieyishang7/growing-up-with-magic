@@ -1,81 +1,82 @@
-# Growing Up with Magic: The Stories That Grow with Us
+# Growing Up with Magic
 
-Columbia Data Visualization final project · Jieyi Shang
+**An interactive pop-up storybook of Disney & Pixar feature films**
 
-**Assignment due: October 29, 2026. Source expansion: October 30, 2026.**
+GSAPP Data Visualization · Jay Jieyi Shang
 
-Read the **[Final Project Data Report](DATA_REPORT.md)** for sources, dimensions, licensing, actual computed statistics, validation findings and remedies. The **[Source Guide](SOURCE_GUIDE.md)** explains every source's role and acquisition status.
+### ✦ [Open the storybook](https://jieyishang7.github.io/growing-up-with-magic/) ✦
 
-## Pixar and Disney Animation are separate groups
+![The storybook cover](docs/screenshots/cover.jpg)
 
-| Group | Acquired data | Coverage / use |
-| --- | --- | --- |
-| Pixar Animation Studios | [Six CSVs](data/raw/) for 31 films | Film metadata, reception, finance, genres, franchises; 124 Vox theme records cover 17 normalized film titles |
-| Walt Disney Animation Studios | [Official catalogue extract](data/disney/disney_films.csv), 64 × 5 | Titles and years, 1937–2025; separate computed statistics and validation |
-| Cross-studio references | [Source Guide](SOURCE_GUIDE.md) | IMDb, TMDB, historical MovieLens and research; acquisition status is stated individually |
+## The idea
 
-Pixar films are not counted again as Disney Animation films. Other Disney-owned or distributed productions are outside the core comparison. The Disney Reloaded paper studies Disney Animation, even though its title mentions Pixar. Its published character-arc counts are research context, not project-coded film labels.
+I grew up watching Disney and Pixar films, over and over. Only later did I realise they were teaching me more than they entertained me. They showed me how to be brave, how to lose someone, how to belong and how to become myself.
 
-The crystalbaby Kaggle dataset is excluded because its publisher explicitly identifies it as synthetic. No invented ratings, films or viewer ages enter the analysis. Comments, viewer ages and cross-studio emotional themes have not yet been collected or coded.
+This project asks one question: **if you look at all of these films together, which life lessons do they teach?**
 
-## Reproduce
+I gathered **95 feature films**, 64 from Walt Disney Animation Studios and 31 from Pixar, released from *Snow White* (1937) to 2026. I read each story for the lesson at its heart and grouped the films into **eight islands**, one for each lesson. Because these stories first reached me as a child turning pages, the data is told as a storybook. Each lesson is a chapter that rises from the page as a pop-up scene.
+
+## How to read the book
+
+| | |
+|---|---|
+| ![Contents: the Eight Islands](docs/screenshots/contents.jpg) | **Contents: the Eight Islands.** Each island is one life lesson, and its land grows with the number of films it holds. Each bloom is a film. Hover a bloom to see its poster, with golden routes flying to the other islands the film also touches. Islands that share films sit closer together. |
+| ![Chapter I: Childhood & Maturing](docs/screenshots/ch1.jpg) | **Chapters I–VIII.** Turning a page raises a pop-up scene. Each film in the chapter is a *keepsake* in that scene. **Size** is the IMDb rating, the **frame** shows the studio (petal edge = Disney, crystal edge = Pixar), and the **dots** mark the film's secondary islands. Click a keepsake for the film's story card. |
+| ![Chapter VIII: Acceptance & Society](docs/screenshots/ch8.jpg) | **The timeline.** All 95 films sit along the bottom strip, either by release year or by IMDb rank. The open chapter's films light up, so you can see how one lesson travels across almost ninety years. |
+| ![Back cover](docs/screenshots/back.jpg) | **Back cover.** Sources and credits. |
+
+### The eight chapters
+
+| Chapter | Island | Films |
+|:-:|---|:-:|
+| I | Childhood & Maturing | 9 |
+| II | Identity & Self-Discovery | 12 |
+| III | Family & Belonging | 15 |
+| IV | Friendship & Connection | 16 |
+| V | Love & Loss | 8 |
+| VI | Courage & Adventure | 17 |
+| VII | Dreams & Purpose | 12 |
+| VIII | Acceptance & Society | 6 |
+
+## Data and method
+
+- **Films.** 95 feature films: Walt Disney Animation Studios' official catalogue (64) and Pixar Animation Studios' feature films (31). Pixar films are not counted again as Disney films, and other Disney-distributed productions are left out.
+- **Ratings and summaries.** IMDb rating, vote count and plot summary for every film were recorded from its IMDb title page ([`data/annotations/imdb_user_checked.csv`](data/annotations/imdb_user_checked.csv)). The mean rating across all 95 films is 7.2.
+- **Islands.** Each film has exactly one *primary* island (its chapter) and may have *secondary* islands it also speaks to ([`data/annotations/film_islands.csv`](data/annotations/film_islands.csv)). The lessons are my own interpretation of each story's central theme, not a measured quantity.
+- **Posters.** Each film uses its studio's official catalogue poster, linked from the studio's website ([`src/posters-data.json`](src/posters-data.json)).
+- **Scenery.** The pop-up scenes are generic illustrations, each loosely inspired by one film in the chapter. They are decoration only and do not depict any character.
+
+The earlier data report remains available: [Data Report](DATA_REPORT.md) · [Source Guide](SOURCE_GUIDE.md) · [Methodology](METHODOLOGY.md).
+
+## Pages in this repository
+
+| Page | What it is |
+|---|---|
+| [`index.html`](index.html) | The pop-up storybook (home page) |
+| [`islands.html`](islands.html) | [The Eight Islands](https://jieyishang7.github.io/growing-up-with-magic/islands.html), the flat 2D map the book's contents grew from |
+| [`evidence.html`](evidence.html) | [The first prototype](https://jieyishang7.github.io/growing-up-with-magic/evidence.html), an evidence atlas from the data-report stage |
+
+## Run it locally
 
 ```sh
-python3 analysis/analyze.py
-```
-
-Python 3.9+ standard library only, no dependencies or network. Reads six saved Pixar CSVs, the Disney catalogue CSV and the source guide; rebuilds `DATA_REPORT.md`, `analysis/results.json` and `analysis/disney_results.json`.
-
-## Files and rights
-
-- `data/raw/`: unchanged Pixar package CSV snapshots.
-- `data/disney/`: separately attributed factual catalogue extract.
-- `analysis/`: executable acquisition/analysis code and machine-readable results.
-- `sources/`: upstream schema documentation, package licence and Disney acquisition manifest.
-- `SOURCE_GUIDE.md`: Pixar/Disney classification, references, candidates, exclusions and next steps.
-
-Pixar source: Eric Leung and contributors, [pixarfilms](https://github.com/erictleung/pixarfilms), commit `e85a10a77b043d45fe8d950dbdf4d27886ccf520`, accessed October 29, 2026. Disney catalogue accessed October 30. The Pixar package's CC0 licence does not apply to Disney assets or third-party references. No paper PDFs, review corpus, Disney images or raw IMDb bulk data are redistributed.
-
-Codex assisted with acquisition, code and drafting. Project statistics were computed from saved files; published research findings and unacquired sources are explicitly distinguished.
-
-### TMDB user reviews — planned source
-
-TMDB user reviews are planned for a later stage to explore growth, family, loss and explicitly described rewatch experiences in reviews of selected Pixar and Disney Animation films. No TMDB reviews have been downloaded or analyzed; sample size, film coverage and data dimensions remain unverified.
-
-- Source/producer: The Movie Database (TMDB), user-contributed reviews.
-- Documentation consulted: October 30, 2026.
-- [Official movie reviews API](https://developer.themoviedb.org/reference/movie-reviews): `GET /3/movie/{movie_id}/reviews`, supporting language and pagination.
-- [API application](https://www.themoviedb.org/settings/api): an account and API credentials are required.
-- [Official use conditions](https://developer.themoviedb.org/docs/faq): non-commercial API use is free with required attribution, approved logo and the notice “This product uses the TMDB API but is not endorsed or certified by TMDB.” Follow the API terms; access does not imply unrestricted redistribution of third-party review text. Keep credentials out of GitHub.
-
-Before analysis, check review counts per film, available fields, missing values, duplicate IDs, dates and language coverage. Theme labels will be project-created annotations. Viewer age cannot be inferred, and TMDB reviews must not be described as IMDb reviews. Publish project-generated summaries; verify applicable rights before publishing any raw review corpus.
-
-## Run the interactive atlas
-
-React + Vite + D3 implementation (November 12, 2026):
-
-```sh
-npm ci
-npm run data
+npm install
+npm run dev        # http://127.0.0.1:5173
 npm test
-npm run build
-npm run dev
+npm run build      # static site in dist/
 ```
 
-Open the printed local address. Use the five navigation buttons to transform the atlas or open the emotional garden. Filters and selected films link the views. Select any film and open its evidence notebook. The poster archive expands all matching films without pagination.
+Built with [Three.js](https://threejs.org/), [D3](https://d3js.org/) and [Vite](https://vitejs.dev/). Every push to `main` deploys to GitHub Pages through [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
-- [Implementation status and remaining research](IMPLEMENTATION_REPORT.md)
-- [Coding and spatial methodology](METHODOLOGY.md)
-- [Generated 95-film master](data/processed/films_master.csv)
-- Editable source-linked tables: [themes](data/annotations/film_themes.csv), [life stages](data/annotations/film_life_stages.csv), [character relationships](data/annotations/film_relationships.csv)
-- [Coverage and checksums](analysis/atlas_validation.json)
+## Sources
 
-10/95 films have partial theme coding; zero have completed human second review. The 31 IMDb records are historical secondary snapshots with unresolved title IDs and observation dates. `analysis/import_imdb.py --help` describes a permitted official-file refresh workflow.
+- IMDb Dataset: ratings, votes and plot summaries
+- [Walt Disney Animation Studios](https://disneyanimation.com/films/): film catalogue and posters
+- [Pixar Animation Studios](https://www.pixar.com/feature-films): film catalogue and posters
+- [Disney Wiki](https://disney.fandom.com/): background reading on the films
+- [pixarfilms](https://github.com/erictleung/pixarfilms) by Eric Leung and contributors (CC0): the original Pixar metadata snapshot
 
-## GitHub Pages
+## Credits and rights
 
-Website: https://jieyishang7.github.io/growing-up-with-magic/
+Designed by **Jay Jieyi Shang** for the GSAPP Data Visualization course at Columbia University.
 
-The `Publish GitHub Pages` workflow tests and builds the atlas on each push to `main`, then publishes `dist` through GitHub Actions. The build sets `/growing-up-with-magic/` as its asset and data base path. Pages is configured to use GitHub Actions as its publishing source.
-
-This GitHub Pages website is public and has no password, as requested. The password used by the earlier separate hosted preview is not stored in this repository and does not apply to Pages.
+This is a non-commercial student project. Film titles, posters and related marks belong to The Walt Disney Company and Pixar Animation Studios. They are used here for commentary and education, and the project is not affiliated with or endorsed by either studio.
