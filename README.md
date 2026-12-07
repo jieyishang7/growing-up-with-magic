@@ -41,10 +41,10 @@ I gathered **95 feature films**, 64 from Walt Disney Animation Studios and 31 fr
 ## Data and method
 
 - **Films.** 95 feature films: Walt Disney Animation Studios' official catalogue (64) and Pixar Animation Studios' feature films (31). Pixar films are not counted again as Disney films, and other Disney-distributed productions are left out.
-- **Ratings and summaries.** IMDb rating, vote count and plot summary for every film were recorded from its IMDb title page ([`data/annotations/imdb_user_checked.csv`](data/annotations/imdb_user_checked.csv)). The mean rating across all 95 films is 7.2.
-- **Islands.** Each film has exactly one *primary* island (its chapter) and may have *secondary* islands it also speaks to ([`data/annotations/film_islands.csv`](data/annotations/film_islands.csv)). The lessons are my own interpretation of each story's central theme, not a measured quantity.
+- **Ratings and summaries.** IMDb rating, vote count and plot summary for all 95 films were recorded from each film's IMDb title page on 3 December 2026 ([`data/annotations/imdb_user_checked.csv`](data/annotations/imdb_user_checked.csv)). The mean rating across all 95 films is 7.2.
+- **Islands.** I read the story of each of the 95 films, noted the life lesson it returns to, and merged recurring lessons into eight islands. Every film has exactly one *primary* island (its chapter), and 91 of the 95 also speak to one or more *secondary* islands ([`data/annotations/film_islands.csv`](data/annotations/film_islands.csv)). The lessons are my own interpretation of each story's central theme, not a measured quantity.
 - **Posters.** Each film uses its studio's official catalogue poster, linked from the studio's website ([`src/posters-data.json`](src/posters-data.json)).
-- **Scenery.** The pop-up scenes are generic illustrations, each loosely inspired by one film in the chapter. They are decoration only and do not depict any character.
+- **Scenery.** The pop-up scenes are generic illustrations, each loosely inspired by one film in the chapter. Each chapter also displays one film image or poster supplied by the author. These are decoration only.
 
 The earlier data report remains available: [Data Report](DATA_REPORT.md) · [Source Guide](SOURCE_GUIDE.md) · [Methodology](METHODOLOGY.md).
 
