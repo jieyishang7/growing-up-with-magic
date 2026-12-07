@@ -1,5 +1,7 @@
 # Growing Up with Magic — research protocol v1
 
+> **Note:** This protocol documents the first prototype, the [Evidence Atlas](https://jieyishang7.github.io/growing-up-with-magic/evidence.html), built in November 2026. Its theme, life-stage and relationship coding covers a small pilot set of films. The finished pop-up storybook uses a separate eight-island coding of all 95 films, described in the [README](README.md).
+
 Research question: How do Disney and Pixar films explore universal emotions across different stages of human life, and how has their representation evolved over time?
 
 ## Three clocks
@@ -10,7 +12,7 @@ Film Time = release year (Disney has year precision; Pixar snapshot has dates). 
 
 Unit: positive film–theme or film–life-stage assignment. Missing assignments remain unknown. All pilot films are only partially coded; an absent theme must not be interpreted as a reviewed negative.
 
-Every assignment stores film ID, source URL, section locator, original evidence paraphrase, rule ID, coder, date and review status. `source_checked_pending_human` means Codex read the cited source; it does not mean independent student review. `human_reviewed` requires an actual human second pass. No pilot assignments have that status. Sources are official Pixar/Disney film pages; the Up age is additionally supported by the preserved local Pixar plot snapshot. No Wiki-derived labels have been added. A future Wiki annotation must record its exact page and attribution/licence, and be flagged secondary.
+Every assignment stores film ID, source URL, section locator, original evidence paraphrase, rule ID, coder, date and review status. `source_checked_pending_human` means the cited source was read and paraphrased; it does not mean an independent second review. `human_reviewed` requires an actual human second pass. No pilot assignments have that status. Sources are official Pixar/Disney film pages; the Up age is additionally supported by the preserved local Pixar plot snapshot. No Wiki-derived labels have been added. A future Wiki annotation must record its exact page and attribution/licence, and be flagged secondary.
 
 Themes and inclusion rules (T-[theme]-v1):
 
@@ -31,7 +33,7 @@ Relationships (R-explicit-relationship-v1): source character, target character a
 
 ## Similarity and geometry
 
-`src/model.js`: Jaccard(A,B)=|A∩B|/|A∪B| for positive coded theme sets. Empty/unknown inputs return null. A deterministic stress layout uses sorted film IDs, fixed circular initial coordinates, 420 update iterations, target distance 40+300×(1−Jaccard), and no random coordinates. Both axes are arbitrary similarity coordinates. Density contours use D3 contourDensity, bandwidth 48 viewBox units, 20 thresholds. Contours reflect selected coded-film density, not emotional intensity, geography or an estimate of population prevalence. Partial coding can bias similarity. Current 10-film purposive pilot cannot support decade or studio prevalence claims.
+`src/model.js`: Jaccard(A,B)=|A∩B|/|A∪B| for positive coded theme sets. Empty/unknown inputs return null. A deterministic stress layout uses sorted film IDs, fixed circular initial coordinates, 420 update iterations, target distance 40+300×(1−Jaccard), and no random coordinates. Both axes are arbitrary similarity coordinates. Density contours use D3 contourDensity, bandwidth 48 viewBox units, 20 thresholds. Contours reflect selected coded-film density, not emotional intensity, geography or an estimate of population prevalence. Partial coding can bias similarity. The 10-film purposive pilot cannot support decade or studio prevalence claims.
 
 Time geometry uses release year normalized over 1937–2026. Quarter-year elliptical guides are visual interpolation, not extra film observations. Film marks use stable IDs across all three positions. Uncoded films move to an indexed shelf in the landscape; they never receive invented theme coordinates. Gold marks are calendar ages 0–18 after the entered birth year. There is no inference about actual viewing.
 
@@ -54,7 +56,7 @@ The concept comparison board is a design reference only; its illustrated nodes a
 - Emotion River: one equal-width categorical strand per recorded theme, passing through the positions of films annotated with that theme. X is release year (domain extends two years beyond the visible coded sample); film Y is the mean fixed index of its recorded themes, an arbitrary layout coordinate, not a score. Catmull–Rom interpolation, band boundaries and end extensions are visual guides, not additional observations or inferred themes. Paths connect recorded appearances; they do not trace audiences or continuous theme prevalence.
 - Story Galaxy: film and theme nodes, exactly one edge per recorded positive film-theme assignment. D3 force layout with sorted film IDs, fixed starting coordinates, seeded random source, 260 static iterations; pointer dragging and zoom are supported. Theme hub size is a visual type distinction, not theme frequency. Unknown films do not enter the force layout.
 - Emotional Garden: ten fixed petal positions correspond to the ordered theme vocabulary. Filled petals represent positive annotations; unfilled petals are unknown, not reviewed negatives. Petal length, stem and leaves are constant decorative geometry, not emotional intensity. One film per flower; the center mark links to the shared selection.
-- Life Tapestry: release year X and four discrete story-stage rows. A film can repeat across rows; a dashed vertical join identifies the same film's documented multi-stage membership. Within-row colored links join consecutive annotated films sharing a recorded theme. These links do not represent a character's aging, continuity between films, or viewer development. The shelf is based on missing life-stage coding (87 films in the current full selection).
+- Life Tapestry: release year X and four discrete story-stage rows. A film can repeat across rows; a dashed vertical join identifies the same film's documented multi-stage membership. Within-row colored links join consecutive annotated films sharing a recorded theme. These links do not represent a character's aging, continuity between films, or viewer development. The shelf is based on missing life-stage coding (87 films in the prototype's full selection).
 
 The pilot supports exploration only. Empty filtered samples display an explicit no-coded-films message. Never infer population trends from the partially coded sample.
 

@@ -148,7 +148,7 @@ python3 analysis/analyze.py
 
 Python 3.9+ standard library only; no installations or network required. This rebuilds this report and `analysis/results.json` from `data/raw/` and `data/disney/`, with the source inventory from `SOURCE_GUIDE.md`. Source files, checksums, missing counts, outlier details, categorical frequencies and temporal summaries are included. `sources/` contains the upstream data dictionary and license. To obtain the identical source again, clone the upstream repository and check out the snapshot commit above, then compare the six Pixar CSV SHA-256 values in the results manifest.
 
-**AI assistance disclosure:** Codex assisted with acquisition, code and report drafting. Statistical results were calculated by executing the included code on the downloaded files. Interpretation and any future theme coding should be reviewed by the student.
+**AI assistance:** I used AI coding assistants (OpenAI Codex and Anthropic Claude) to help me build this project: gathering and checking data, writing and debugging code, and drafting documentation. The concept, the storybook design, the eight life lessons and the reading of each film are my own, and I directed and reviewed the work throughout. Statistical results were calculated by executing the included code on the downloaded files.
 '''
 report=report.replace('Disney data is excluded to keep definitions and provenance consistent.', 'The October 30 Disney catalogue addition is documented separately in section 10; the computed Pixar statistics retain their original scope.')
 report+=supplement_report+disney_report
